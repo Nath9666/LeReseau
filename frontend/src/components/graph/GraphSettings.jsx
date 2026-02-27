@@ -25,14 +25,14 @@ const SLIDERS = [
 ];
 
 export const DEFAULT_SETTINGS = {
-    repulsion: 120,
+    repulsion: 400,
     linkDistance: 60,
-    centerForce: 0.4,
+    centerForce: 0.1,
     nodeSize: 5,
-    linkOpacity: 0.35,
+    linkOpacity: 0.2,
     textSize: 2.8,
     showArrows: true,
-    animate: false,
+    animate: true,
 };
 
 export default function GraphSettings({
