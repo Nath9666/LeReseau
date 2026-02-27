@@ -32,7 +32,7 @@ export const DEFAULT_SETTINGS = {
     linkOpacity: 0.2,
     textSize: 2.8,
     showArrows: true,
-    animate: true,
+    animate: false,
 };
 
 export default function GraphSettings({
