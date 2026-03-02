@@ -22,6 +22,13 @@ const SLIDERS = [
         step: 0.05,
     },
     { key: "textSize", label: "Taille du texte", min: 0, max: 6, step: 0.25 },
+    {
+        key: "hierarchyDepth",
+        label: "Profondeur hiérarchie",
+        min: 1,
+        max: 10,
+        step: 1,
+    },
 ];
 
 export const DEFAULT_SETTINGS = {
@@ -31,6 +38,7 @@ export const DEFAULT_SETTINGS = {
     nodeSize: 5,
     linkOpacity: 0.2,
     textSize: 2.8,
+    hierarchyDepth: 1,
     showArrows: true,
     animate: false,
 };
@@ -126,6 +134,29 @@ export default function GraphSettings({
                     />
                     <span>Simulation continue</span>
                 </label>
+            </div>
+
+            {/* Légende couleurs hiérarchie */}
+            <div className="graph-settings-row">
+                <label className="graph-settings-label">
+                    Légende sélection
+                </label>
+                <div className="graph-settings-legend">
+                    <div className="graph-settings-legend-item">
+                        <span
+                            className="graph-settings-legend-dot"
+                            style={{ background: "#f59e0b" }}
+                        />
+                        <span>Parrains</span>
+                    </div>
+                    <div className="graph-settings-legend-item">
+                        <span
+                            className="graph-settings-legend-dot"
+                            style={{ background: "#3b82f6" }}
+                        />
+                        <span>Filliots</span>
+                    </div>
+                </div>
             </div>
         </div>
     );

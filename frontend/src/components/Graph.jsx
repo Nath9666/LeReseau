@@ -15,7 +15,10 @@ import {
     computeFamilyColors,
     computeFilliotCounts,
     getNeighborSet,
+    getHierarchyMap,
     hexToRgba,
+    PARRAIN_COLOR,
+    FILLIOT_COLOR,
 } from "./graph/graphUtils.js";
 import { assignColors } from "../styles/palette.js";
 
@@ -85,6 +88,18 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
         [selectedStudent, graphData.links],
     );
 
+    const hierarchyMap = useMemo(
+        () =>
+            selectedStudent
+                ? getHierarchyMap(
+                      selectedStudent.id,
+                      graphData.links,
+                      settings.hierarchyDepth,
+                  )
+                : null,
+        [selectedStudent, graphData.links, settings.hierarchyDepth],
+    );
+
     /* ─── Rayon d'un nœud ─── */
     const getNodeRadius = useCallback(
         (node) => {
@@ -127,6 +142,8 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
 
             const selId = selectedStudent?.id ?? null;
 
+            const maxDepth = settings.hierarchyDepth;
+
             /* ── Liens ── */
             for (const link of links) {
                 const src = link.source;
@@ -135,14 +152,29 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
 
                 const sId = src.id;
                 const tId = tgt.id;
-                const color = nodeColors[sId] || "#7f8c8d";
+                const defaultColor = nodeColors[sId] || "#7f8c8d";
 
+                let color = defaultColor;
                 let alpha = settings.linkOpacity;
                 let width = 0.8;
 
-                if (selId) {
-                    if (sId === selId || tId === selId) {
-                        alpha = 0.75;
+                if (selId && hierarchyMap) {
+                    const sInfo = hierarchyMap[sId];
+                    const tInfo = hierarchyMap[tId];
+                    if (sInfo && tInfo) {
+                        // Ce lien fait partie de la hiérarchie
+                        const linkDepth = Math.max(sInfo.depth, tInfo.depth);
+                        const depthAlpha =
+                            1 -
+                            (linkDepth - 1) * (0.7 / Math.max(1, maxDepth - 1));
+                        // Couleur du lien selon le type du nœud le plus éloigné
+                        const deeperInfo =
+                            sInfo.depth >= tInfo.depth ? sInfo : tInfo;
+                        if (deeperInfo.type === "parrain")
+                            color = PARRAIN_COLOR;
+                        else if (deeperInfo.type === "filliot")
+                            color = FILLIOT_COLOR;
+                        alpha = Math.max(0.15, depthAlpha) * 0.85;
                         width = 1.8;
                     } else {
                         alpha = 0.04;
@@ -192,11 +224,35 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
                 if (node.x == null) continue;
 
                 const isSelected = node.id === selId;
-                const isNeighbor = neighborSet?.has(node.id);
                 const isHovered = node.id === hovId;
-                const isFaded = selId && !isNeighbor;
+                const hInfo = hierarchyMap ? hierarchyMap[node.id] : null;
+                const inHierarchy = !!hInfo;
+                const isFaded = selId && !inHierarchy;
 
-                const color = nodeColors[node.id] || "#7f8c8d";
+                // Couleur selon le type hiérarchique
+                let color = nodeColors[node.id] || "#7f8c8d";
+                let nodeAlpha = 1;
+                if (selId && hierarchyMap) {
+                    if (hInfo) {
+                        if (hInfo.type === "parrain") {
+                            color = PARRAIN_COLOR;
+                            nodeAlpha =
+                                1 -
+                                (hInfo.depth - 1) *
+                                    (0.65 / Math.max(1, maxDepth - 1));
+                            nodeAlpha = Math.max(0.2, nodeAlpha);
+                        } else if (hInfo.type === "filliot") {
+                            color = FILLIOT_COLOR;
+                            nodeAlpha =
+                                1 -
+                                (hInfo.depth - 1) *
+                                    (0.65 / Math.max(1, maxDepth - 1));
+                            nodeAlpha = Math.max(0.2, nodeAlpha);
+                        }
+                        // type === 'self' → garde la couleur originale, alpha 1
+                    }
+                }
+
                 const r = getNodeRadius(node);
 
                 /* Glow autour du nœud sélectionné / hover */
@@ -210,7 +266,14 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
                 /* Cercle principal */
                 ctx.beginPath();
                 ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
-                ctx.fillStyle = isFaded ? hexToRgba(color, 0.12) : color;
+                if (isFaded) {
+                    ctx.fillStyle = hexToRgba(
+                        nodeColors[node.id] || "#7f8c8d",
+                        0.12,
+                    );
+                } else {
+                    ctx.fillStyle = hexToRgba(color, nodeAlpha);
+                }
                 ctx.fill();
 
                 /* Bordure blanche si sélectionné */
@@ -227,7 +290,9 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
                         ? 0.1
                         : isSelected || isHovered
                           ? 0.95
-                          : 0.65;
+                          : inHierarchy
+                            ? Math.max(0.3, nodeAlpha * 0.85)
+                            : 0.65;
                     ctx.font = `${fontSize}px Inter, -apple-system, sans-serif`;
                     ctx.textAlign = "center";
                     ctx.textBaseline = "top";
@@ -243,6 +308,7 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
             getLinks,
             selectedStudent,
             neighborSet,
+            hierarchyMap,
             nodeColors,
             settings,
             getNodeRadius,

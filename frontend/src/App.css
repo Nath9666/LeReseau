@@ -708,3 +708,26 @@ body {
     height: 14px;
     cursor: pointer;
 }
+
+/* ---- Légende hiérarchie ---- */
+.graph-settings-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.graph-settings-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.graph-settings-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}

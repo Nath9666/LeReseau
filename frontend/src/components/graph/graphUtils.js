@@ -79,6 +79,71 @@ export function getNeighborSet(nodeId, links) {
     return set;
 }
 
+/* ─── Couleurs hiérarchie parrain / filliot ─── */
+export const PARRAIN_COLOR = "#f59e0b"; // ambre
+export const FILLIOT_COLOR = "#3b82f6"; // bleu
+
+/**
+ * BFS bidirectionnel depuis un nœud sélectionné.
+ * Remonte vers les parrains (source→target : source est le parrain),
+ * et descend vers les filliots.
+ *
+ * Retourne un objet { [nodeId]: { depth, type } } où
+ *   type = 'self' | 'parrain' | 'filliot'
+ *   depth = distance depuis le nœud sélectionné (0 pour self)
+ */
+export function getHierarchyMap(nodeId, links, maxDepth) {
+    const map = {};
+    map[nodeId] = { depth: 0, type: "self" };
+
+    // Construire les adjacences dirigées
+    const parrainsOf = {}; // nodeId -> [parrainIds]
+    const filliotsOf = {}; // nodeId -> [filliotIds]
+    for (const l of links) {
+        const s = typeof l.source === "object" ? l.source.id : l.source;
+        const t = typeof l.target === "object" ? l.target.id : l.target;
+        // s (parrain) → t (filliot)
+        if (!filliotsOf[s]) filliotsOf[s] = [];
+        filliotsOf[s].push(t);
+        if (!parrainsOf[t]) parrainsOf[t] = [];
+        parrainsOf[t].push(s);
+    }
+
+    // BFS vers les parrains (remonter)
+    let frontier = [nodeId];
+    for (let d = 1; d <= maxDepth; d++) {
+        const next = [];
+        for (const nid of frontier) {
+            for (const pid of parrainsOf[nid] || []) {
+                if (!(pid in map)) {
+                    map[pid] = { depth: d, type: "parrain" };
+                    next.push(pid);
+                }
+            }
+        }
+        frontier = next;
+        if (frontier.length === 0) break;
+    }
+
+    // BFS vers les filliots (descendre)
+    frontier = [nodeId];
+    for (let d = 1; d <= maxDepth; d++) {
+        const next = [];
+        for (const nid of frontier) {
+            for (const fid of filliotsOf[nid] || []) {
+                if (!(fid in map)) {
+                    map[fid] = { depth: d, type: "filliot" };
+                    next.push(fid);
+                }
+            }
+        }
+        frontier = next;
+        if (frontier.length === 0) break;
+    }
+
+    return map;
+}
+
 /* ─── Couleurs ─── */
 
 export function hslToHex(h, s, l) {
