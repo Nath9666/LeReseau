@@ -1,10 +1,15 @@
 import { gql } from "@apollo/client";
 
 export const ADD_STUDENT = gql`
-    mutation AddStudent($name: String!, $promo: String!) {
-        addStudent(name: $name, promo: $promo) {
+    mutation AddStudent(
+        $firstName: String!
+        $lastName: String!
+        $promo: String!
+    ) {
+        addStudent(firstName: $firstName, lastName: $lastName, promo: $promo) {
             id
-            name
+            firstName
+            lastName
             promo
         }
     }

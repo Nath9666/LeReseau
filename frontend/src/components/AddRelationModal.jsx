@@ -8,8 +8,10 @@ function AddRelationModal({ students, onClose, onAdded }) {
     const [error, setError] = useState("");
     const [addRelation, { loading }] = useMutation(ADD_RELATION);
 
-    const sortedStudents = [...students].sort((a, b) =>
-        a.name.localeCompare(b.name, "fr"),
+    const sortedStudents = [...students].sort(
+        (a, b) =>
+            a.lastName.localeCompare(b.lastName, "fr") ||
+            a.firstName.localeCompare(b.firstName, "fr"),
     );
 
     const handleSubmit = async (e) => {
@@ -49,7 +51,7 @@ function AddRelationModal({ students, onClose, onAdded }) {
                             <option value="">Sélectionner le parrain...</option>
                             {sortedStudents.map((s) => (
                                 <option key={s.id} value={s.id}>
-                                    {s.name} ({s.promo})
+                                    {s.firstName} {s.lastName} ({s.promo})
                                 </option>
                             ))}
                         </select>
@@ -64,7 +66,7 @@ function AddRelationModal({ students, onClose, onAdded }) {
                             <option value="">Sélectionner le filliot...</option>
                             {sortedStudents.map((s) => (
                                 <option key={s.id} value={s.id}>
-                                    {s.name} ({s.promo})
+                                    {s.firstName} {s.lastName} ({s.promo})
                                 </option>
                             ))}
                         </select>

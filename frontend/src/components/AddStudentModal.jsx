@@ -3,7 +3,8 @@ import { useMutation } from "@apollo/client";
 import { ADD_STUDENT } from "../graphql/mutations";
 
 function AddStudentModal({ onClose, onAdded }) {
-    const [name, setName] = useState("");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
     const [promo, setPromo] = useState("");
     const [error, setError] = useState("");
     const [addStudent, { loading }] = useMutation(ADD_STUDENT);
@@ -12,8 +13,12 @@ function AddStudentModal({ onClose, onAdded }) {
         e.preventDefault();
         setError("");
 
-        if (!name.trim()) {
-            setError("Le nom est requis.");
+        if (!firstName.trim()) {
+            setError("Le prénom est requis.");
+            return;
+        }
+        if (!lastName.trim()) {
+            setError("Le nom de famille est requis.");
             return;
         }
         if (!promo.trim()) {
@@ -23,7 +28,11 @@ function AddStudentModal({ onClose, onAdded }) {
 
         try {
             await addStudent({
-                variables: { name: name.trim(), promo: promo.trim() },
+                variables: {
+                    firstName: firstName.trim(),
+                    lastName: lastName.trim(),
+                    promo: promo.trim(),
+                },
             });
             onAdded();
         } catch (err) {
@@ -37,14 +46,26 @@ function AddStudentModal({ onClose, onAdded }) {
                 <h2 className="modal-title">Ajouter un élève</h2>
                 <form onSubmit={handleSubmit}>
                     <div className="form-group">
-                        <label className="form-label">Nom complet</label>
+                        <label className="form-label">Prénom</label>
                         <input
                             className="form-input"
                             type="text"
-                            placeholder="Prénom Nom"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Prénom"
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
                             autoFocus
+                        />
+                    </div>
+                    <div className="form-group">
+                        <label className="form-label">Nom de famille</label>
+                        <input
+                            className="form-input"
+                            type="text"
+                            placeholder="NOM"
+                            value={lastName}
+                            onChange={(e) =>
+                                setLastName(e.target.value.toUpperCase())
+                            }
                         />
                     </div>
                     <div className="form-group">

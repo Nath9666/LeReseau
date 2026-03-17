@@ -4,7 +4,8 @@ export const GET_GRAPH_DATA = gql`
     query GetGraphData {
         students {
             id
-            name
+            firstName
+            lastName
             promo
         }
         relations {
@@ -23,22 +24,26 @@ export const GET_STUDENT = gql`
     query GetStudent($id: ID!) {
         student(id: $id) {
             id
-            name
+            firstName
+            lastName
             promo
             parrains {
                 id
-                name
+                firstName
+                lastName
                 promo
             }
             filliots {
                 id
-                name
+                firstName
+                lastName
                 promo
             }
         }
         students {
             id
-            name
+            firstName
+            lastName
             promo
         }
     }

@@ -297,7 +297,11 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
                     ctx.textAlign = "center";
                     ctx.textBaseline = "top";
                     ctx.fillStyle = `rgba(210,210,210,${alphaT})`;
-                    ctx.fillText(node.name, node.x, node.y + r + 2.5);
+                    ctx.fillText(
+                        `${node.firstName} ${node.lastName}`,
+                        node.x,
+                        node.y + r + 2.5,
+                    );
                 }
             }
 

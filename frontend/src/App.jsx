@@ -45,8 +45,8 @@ function App() {
 
         const nodes = data.students.map((s) => ({
             id: s.id,
-            name:
-                s.name.split(" ")[0] + " " + s.name.split(" ")[1].toUpperCase(),
+            firstName: s.firstName,
+            lastName: s.lastName,
             promo: s.promo,
         }));
 

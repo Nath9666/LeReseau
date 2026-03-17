@@ -7,11 +7,13 @@ function SearchBar({ students, onSelect }) {
 
     const filtered = query.trim()
         ? students
-              .filter(
-                  (s) =>
-                      s.name.toLowerCase().includes(query.toLowerCase()) ||
-                      s.promo.toLowerCase().includes(query.toLowerCase()),
-              )
+              .filter((s) => {
+                  const fullName = `${s.firstName} ${s.lastName}`.toLowerCase();
+                  const q = query.toLowerCase();
+                  return (
+                      fullName.includes(q) || s.promo.toLowerCase().includes(q)
+                  );
+              })
               .slice(0, 10)
         : [];
 
@@ -89,7 +91,7 @@ function SearchBar({ students, onSelect }) {
                                 onClick={() => handleSelect(s)}
                             >
                                 <span className="search-item-name">
-                                    {s.name}
+                                    {s.firstName} {s.lastName}
                                 </span>
                                 <span className="search-item-promo">
                                     {s.promo}

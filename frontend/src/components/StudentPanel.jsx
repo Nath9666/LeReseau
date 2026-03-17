@@ -33,7 +33,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
     const handleDelete = async () => {
         if (
             !window.confirm(
-                `Supprimer ${student?.name} et toutes ses relations ?`,
+                `Supprimer ${student?.firstName} ${student?.lastName} et toutes ses relations ?`,
             )
         )
             return;
@@ -103,7 +103,9 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                         </div>
                     ) : student ? (
                         <>
-                            <div className="panel-name">{student.name}</div>
+                            <div className="panel-name">
+                                {student.firstName} {student.lastName}
+                            </div>
                             <div className="panel-promo">
                                 Promo {student.promo}
                             </div>
@@ -149,7 +151,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                     background: "#E17055",
                                                 }}
                                             ></span>
-                                            {p.name}
+                                            {p.firstName} {p.lastName}
                                             <span className="panel-list-promo">
                                                 {p.promo}
                                             </span>
@@ -210,7 +212,8 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                         )
                                         .map((s) => (
                                             <option key={s.id} value={s.id}>
-                                                {s.name} ({s.promo})
+                                                {s.firstName} {s.lastName} (
+                                                {s.promo})
                                             </option>
                                         ))}
                                 </select>
@@ -285,7 +288,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                     background: "#6C5CE7",
                                                 }}
                                             ></span>
-                                            {f.name}
+                                            {f.firstName} {f.lastName}
                                             <span className="panel-list-promo">
                                                 {f.promo}
                                             </span>
@@ -346,7 +349,8 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                         )
                                         .map((s) => (
                                             <option key={s.id} value={s.id}>
-                                                {s.name} ({s.promo})
+                                                {s.firstName} {s.lastName} (
+                                                {s.promo})
                                             </option>
                                         ))}
                                 </select>
