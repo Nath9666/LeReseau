@@ -5,14 +5,16 @@ const resolvers = {
     Query: {
         students: async () => {
             const result = await pool.query(
-                "SELECT * FROM students ORDER BY name",
+                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo
+                 FROM students ORDER BY last_name, first_name`,
             );
             return result.rows;
         },
 
         student: async (_, { id }) => {
             const result = await pool.query(
-                "SELECT * FROM students WHERE id = $1",
+                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo
+                 FROM students WHERE id = $1`,
                 [id],
             );
             return result.rows[0] || null;
@@ -25,11 +27,14 @@ const resolvers = {
     },
 
     Mutation: {
-        addStudent: async (_, { name, promo }) => {
+        addStudent: async (_, { firstName, lastName, promo }) => {
             const id = uuidv4();
+            const upperLastName = lastName.trim().toUpperCase();
             const result = await pool.query(
-                "INSERT INTO students (id, name, promo) VALUES ($1, $2, $3) RETURNING *",
-                [id, name.trim(), promo.trim()],
+                `INSERT INTO students (id, first_name, last_name, promo)
+                 VALUES ($1, $2, $3, $4)
+                 RETURNING id, first_name AS "firstName", last_name AS "lastName", promo`,
+                [id, firstName.trim(), upperLastName, promo.trim()],
             );
             return result.rows[0];
         },
@@ -77,10 +82,11 @@ const resolvers = {
     Student: {
         parrains: async (parent) => {
             const result = await pool.query(
-                `SELECT s.* FROM students s
-         JOIN relations r ON r.parrain_id = s.id
-         WHERE r.filliot_id = $1
-         ORDER BY s.name`,
+                `SELECT s.id, s.first_name AS "firstName", s.last_name AS "lastName", s.promo
+                 FROM students s
+                 JOIN relations r ON r.parrain_id = s.id
+                 WHERE r.filliot_id = $1
+                 ORDER BY s.last_name, s.first_name`,
                 [parent.id],
             );
             return result.rows;
@@ -88,10 +94,11 @@ const resolvers = {
 
         filliots: async (parent) => {
             const result = await pool.query(
-                `SELECT s.* FROM students s
-         JOIN relations r ON r.filliot_id = s.id
-         WHERE r.parrain_id = $1
-         ORDER BY s.name`,
+                `SELECT s.id, s.first_name AS "firstName", s.last_name AS "lastName", s.promo
+                 FROM students s
+                 JOIN relations r ON r.filliot_id = s.id
+                 WHERE r.parrain_id = $1
+                 ORDER BY s.last_name, s.first_name`,
                 [parent.id],
             );
             return result.rows;

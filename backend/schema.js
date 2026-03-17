@@ -3,7 +3,8 @@ const { gql } = require("apollo-server-express");
 const typeDefs = gql`
     type Student {
         id: ID!
-        name: String!
+        firstName: String!
+        lastName: String!
         promo: String!
         parrains: [Student!]!
         filliots: [Student!]!
@@ -22,7 +23,11 @@ const typeDefs = gql`
     }
 
     type Mutation {
-        addStudent(name: String!, promo: String!): Student!
+        addStudent(
+            firstName: String!
+            lastName: String!
+            promo: String!
+        ): Student!
         deleteStudent(id: ID!): Boolean!
         addRelation(parrainId: ID!, filliotId: ID!): Relation!
         deleteRelation(id: ID!): Boolean!
