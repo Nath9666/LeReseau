@@ -8,9 +8,22 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- Table des élèves
 CREATE TABLE IF NOT EXISTS students (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  name TEXT NOT NULL,
+  first_name TEXT NOT NULL,
+  last_name  TEXT NOT NULL,
   promo TEXT NOT NULL
 );
+
+-- -------------------------------------------------------
+-- Migration depuis l'ancienne colonne 'name' (si existante)
+-- À exécuter une seule fois sur une base déjà en production
+-- -------------------------------------------------------
+-- ALTER TABLE students ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';
+-- ALTER TABLE students ADD COLUMN IF NOT EXISTS last_name  TEXT NOT NULL DEFAULT '';
+-- UPDATE students
+--   SET first_name = split_part(name, ' ', 1),
+--       last_name  = UPPER(split_part(name, ' ', 2))
+--   WHERE first_name = '';
+-- ALTER TABLE students DROP COLUMN IF EXISTS name;
 
 -- Table des relations parrain / filliot
 CREATE TABLE IF NOT EXISTS relations (
