@@ -22,6 +22,12 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
     const [selectedFilliot, setSelectedFilliot] = useState(null);
 
     const student = data?.student;
+    const sortByName = (arr) =>
+        [...(arr || [])].sort(
+            (a, b) =>
+                a.firstName.localeCompare(b.firstName, "fr") ||
+                a.lastName.localeCompare(b.lastName, "fr"),
+        );
     const allStudents = data?.student
         ? [
               data.student,
@@ -136,7 +142,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                         </div>
                         {student.parrains.length > 0 ? (
                             <ul className="panel-list">
-                                {student.parrains.map((p) => (
+                                {sortByName(student.parrains).map((p) => (
                                     <li key={p.id} className="panel-list-item">
                                         <div
                                             onClick={() => onNavigate(p.id)}
@@ -273,7 +279,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                         </div>
                         {student.filliots.length > 0 ? (
                             <ul className="panel-list">
-                                {student.filliots.map((f) => (
+                                {sortByName(student.filliots).map((f) => (
                                     <li key={f.id} className="panel-list-item">
                                         <div
                                             onClick={() => onNavigate(f.id)}
