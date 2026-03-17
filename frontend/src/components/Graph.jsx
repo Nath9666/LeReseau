@@ -370,6 +370,7 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
                     height: "100%",
                     display: "block",
                     cursor: "grab",
+                    touchAction: "none",
                 }}
             />
             <GraphSettings

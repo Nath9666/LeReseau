@@ -23,18 +23,11 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
 
     const student = data?.student;
     const sortByName = (arr) =>
-        [...(arr || [])].sort(
-            (a, b) =>
-                a.firstName.localeCompare(b.firstName, "fr") ||
-                a.lastName.localeCompare(b.lastName, "fr"),
+        Array.from(arr || []).sort((a, b) =>
+            (a.firstName || "").localeCompare(b.firstName || "", "fr", {
+                sensitivity: "base",
+            }),
         );
-    const allStudents = data?.student
-        ? [
-              data.student,
-              ...(data.student.parrains || []),
-              ...(data.student.filliots || []),
-          ]
-        : [];
 
     const handleDelete = async () => {
         if (

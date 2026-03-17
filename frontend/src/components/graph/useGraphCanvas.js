@@ -233,12 +233,129 @@ export default function useGraphCanvas(
         window.addEventListener("mouseup", onMouseUp);
         canvas.addEventListener("mouseleave", onMouseLeave);
 
+        /* ─── Événements tactiles ─── */
+        let lastPinchDist = null;
+
+        const getTouchPos = (touch) => {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: touch.clientX - rect.left,
+                y: touch.clientY - rect.top,
+            };
+        };
+
+        const pinchDist = (touches) => {
+            const a = getTouchPos(touches[0]);
+            const b = getTouchPos(touches[1]);
+            return Math.hypot(b.x - a.x, b.y - a.y);
+        };
+
+        const pinchMid = (touches) => {
+            const a = getTouchPos(touches[0]);
+            const b = getTouchPos(touches[1]);
+            return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        };
+
+        const onTouchStart = (e) => {
+            e.preventDefault();
+            if (e.touches.length === 1) {
+                const { x: sx, y: sy } = getTouchPos(e.touches[0]);
+                mouseDownPos.current = { x: sx, y: sy };
+                lastMouse.current = { x: sx, y: sy };
+                const node = hitTest(sx, sy);
+                if (node) {
+                    isDragging.current = true;
+                    dragNode.current = node;
+                    node.fx = node.x;
+                    node.fy = node.y;
+                } else {
+                    isPanning.current = true;
+                }
+                lastPinchDist = null;
+            } else if (e.touches.length === 2) {
+                isPanning.current = false;
+                isDragging.current = false;
+                dragNode.current = null;
+                lastPinchDist = pinchDist(e.touches);
+            }
+        };
+
+        const onTouchMove = (e) => {
+            e.preventDefault();
+            if (e.touches.length === 2) {
+                // Pinch-to-zoom
+                const dist = pinchDist(e.touches);
+                const mid = pinchMid(e.touches);
+                const cam = cameraRef.current;
+                if (lastPinchDist !== null) {
+                    const factor = dist / lastPinchDist;
+                    const newZoom = Math.min(
+                        MAX_ZOOM,
+                        Math.max(MIN_ZOOM, cam.zoom * factor),
+                    );
+                    cam.x = mid.x - ((mid.x - cam.x) * newZoom) / cam.zoom;
+                    cam.y = mid.y - ((mid.y - cam.y) * newZoom) / cam.zoom;
+                    cam.zoom = newZoom;
+                }
+                lastPinchDist = dist;
+            } else if (e.touches.length === 1) {
+                const { x: sx, y: sy } = getTouchPos(e.touches[0]);
+                const dx = sx - lastMouse.current.x;
+                const dy = sy - lastMouse.current.y;
+
+                if (isPanning.current) {
+                    cameraRef.current.x += dx;
+                    cameraRef.current.y += dy;
+                } else if (isDragging.current && dragNode.current) {
+                    const cam = cameraRef.current;
+                    const { x: wx, y: wy } = screenToWorld(sx, sy, cam);
+                    dragNode.current.fx = wx;
+                    dragNode.current.fy = wy;
+                    dragNode.current.x = wx;
+                    dragNode.current.y = wy;
+                    simRef?.current?.alpha(0.3).restart();
+                }
+                lastMouse.current = { x: sx, y: sy };
+            }
+        };
+
+        const onTouchEnd = (e) => {
+            e.preventDefault();
+            if (e.changedTouches.length > 0) {
+                const { x: sx, y: sy } = getTouchPos(e.changedTouches[0]);
+                const dist = Math.hypot(
+                    sx - mouseDownPos.current.x,
+                    sy - mouseDownPos.current.y,
+                );
+                if (isDragging.current && dragNode.current) {
+                    if (dist < CLICK_THRESHOLD) {
+                        dragNode.current.fx = undefined;
+                        dragNode.current.fy = undefined;
+                        onNodeClick?.(dragNode.current);
+                    }
+                } else if (isPanning.current && dist < CLICK_THRESHOLD) {
+                    onNodeClick?.(null);
+                }
+            }
+            isPanning.current = false;
+            isDragging.current = false;
+            dragNode.current = null;
+            lastPinchDist = null;
+        };
+
+        canvas.addEventListener("touchstart", onTouchStart, { passive: false });
+        canvas.addEventListener("touchmove", onTouchMove, { passive: false });
+        canvas.addEventListener("touchend", onTouchEnd, { passive: false });
+
         return () => {
             canvas.removeEventListener("wheel", onWheel);
             canvas.removeEventListener("mousedown", onMouseDown);
             window.removeEventListener("mousemove", onMouseMove);
             window.removeEventListener("mouseup", onMouseUp);
             canvas.removeEventListener("mouseleave", onMouseLeave);
+            canvas.removeEventListener("touchstart", onTouchStart);
+            canvas.removeEventListener("touchmove", onTouchMove);
+            canvas.removeEventListener("touchend", onTouchEnd);
         };
     }, [hitTest, onNodeClick, onNodeHover, simRef]);
 

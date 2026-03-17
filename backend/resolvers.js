@@ -86,7 +86,7 @@ const resolvers = {
                  FROM students s
                  JOIN relations r ON r.parrain_id = s.id
                  WHERE r.filliot_id = $1
-                 ORDER BY s.last_name, s.first_name`,
+                 ORDER BY s.first_name, s.last_name`,
                 [parent.id],
             );
             return result.rows;
@@ -98,7 +98,7 @@ const resolvers = {
                  FROM students s
                  JOIN relations r ON r.filliot_id = s.id
                  WHERE r.parrain_id = $1
-                 ORDER BY s.last_name, s.first_name`,
+                 ORDER BY s.first_name, s.last_name`,
                 [parent.id],
             );
             return result.rows;
