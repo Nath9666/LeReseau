@@ -209,6 +209,14 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                     (p) => p.id === s.id,
                                                 ),
                                         )
+                                        .slice()
+                                        .sort((a, b) =>
+                                            (a.firstName || "").localeCompare(
+                                                b.firstName || "",
+                                                "fr",
+                                                { sensitivity: "base" },
+                                            ),
+                                        )
                                         .map((s) => (
                                             <option key={s.id} value={s.id}>
                                                 {s.firstName} {s.lastName} (
@@ -345,6 +353,14 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                 !student.filliots.some(
                                                     (f) => f.id === s.id,
                                                 ),
+                                        )
+                                        .slice()
+                                        .sort((a, b) =>
+                                            (a.firstName || "").localeCompare(
+                                                b.firstName || "",
+                                                "fr",
+                                                { sensitivity: "base" },
+                                            ),
                                         )
                                         .map((s) => (
                                             <option key={s.id} value={s.id}>
