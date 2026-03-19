@@ -7,10 +7,12 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Table des élèves
 CREATE TABLE IF NOT EXISTS students (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  first_name TEXT NOT NULL,
-  last_name  TEXT NOT NULL,
-  promo TEXT NOT NULL
+  id         UUID        PRIMARY KEY DEFAULT uuid_generate_v4(),
+  first_name TEXT        NOT NULL,
+  last_name  TEXT        NOT NULL,
+  promo      TEXT        NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  archived   BOOLEAN     NOT NULL DEFAULT FALSE
 );
 
 -- -------------------------------------------------------
