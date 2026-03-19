@@ -910,6 +910,37 @@ body {
     flex-shrink: 0;
 }
 
+/* Boutons mode coloration */
+.graph-settings-mode-btn {
+    flex: 1;
+    padding: 5px 8px;
+    font-size: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.graph-settings-mode-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+}
+.graph-settings-mode-btn.active {
+    background: rgba(139, 92, 246, 0.25);
+    border-color: rgba(139, 92, 246, 0.5);
+    color: #c4b5fd;
+}
+
+/* Liste des promos */
+.graph-settings-promo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
 /* ============================================
    RESPONSIVE — Mobile & Tablette
    ============================================ */

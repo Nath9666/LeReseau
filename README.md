@@ -1,11 +1,11 @@
 # LeRéseau
 
-Application web de visualisation et de gestion des relations de parrainage entre élèves d'une école. Les liens parrain → filliot sont représentés sous forme de **graphe interactif** explorable en temps réel.
+Application web de visualisation et de gestion des relations de parrainage entre élèves d'une école. Les liens parrain → fillot sont représentés sous forme de **graphe interactif** explorable en temps réel.
 
 ## Aperçu
 
 - Graphe de force (D3) affichant tous les élèves et leurs relations
-- Panneau latéral de détail : parrains, filliots, ajout/suppression de relations au clic
+- Panneau latéral de détail : parrains, fillots, ajout/suppression de relations au clic
 - Recherche d'élèves par nom ou prénom
 - Gestion complète : ajouter, archiver ou supprimer un élève
 - Données persistées dans PostgreSQL (Supabase) via une API GraphQL

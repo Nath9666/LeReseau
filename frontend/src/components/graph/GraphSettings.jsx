@@ -29,6 +29,13 @@ const SLIDERS = [
         max: 10,
         step: 1,
     },
+    {
+        key: "clusterStrength",
+        label: "Regroupement promos",
+        min: 0,
+        max: 1,
+        step: 0.05,
+    },
 ];
 
 export const DEFAULT_SETTINGS = {
@@ -41,6 +48,10 @@ export const DEFAULT_SETTINGS = {
     hierarchyDepth: 1,
     showArrows: true,
     animate: false,
+    colorMode: "promo",
+    hiddenPromos: [],
+    hideOrphans: false,
+    clusterStrength: 0,
 };
 
 export default function GraphSettings({
@@ -48,6 +59,8 @@ export default function GraphSettings({
     onChange,
     visible,
     onToggle,
+    promos,
+    promoColors,
 }) {
     if (!visible) {
         return (
@@ -70,6 +83,14 @@ export default function GraphSettings({
             </button>
         );
     }
+
+    const togglePromo = (promo) => {
+        const hidden = settings.hiddenPromos || [];
+        const next = hidden.includes(promo)
+            ? hidden.filter((p) => p !== promo)
+            : [...hidden, promo];
+        onChange({ ...settings, hiddenPromos: next });
+    };
 
     return (
         <div className="graph-settings-panel">
@@ -136,6 +157,84 @@ export default function GraphSettings({
                 </label>
             </div>
 
+            {/* Coloration */}
+            <div className="graph-settings-row">
+                <label className="graph-settings-label">
+                    Couleur des nœuds
+                </label>
+                <div style={{ display: "flex", gap: "6px" }}>
+                    <button
+                        className={`graph-settings-mode-btn ${settings.colorMode === "promo" ? "active" : ""}`}
+                        onClick={() =>
+                            onChange({ ...settings, colorMode: "promo" })
+                        }
+                    >
+                        Par promo
+                    </button>
+                    <button
+                        className={`graph-settings-mode-btn ${settings.colorMode === "component" ? "active" : ""}`}
+                        onClick={() =>
+                            onChange({ ...settings, colorMode: "component" })
+                        }
+                    >
+                        Par famille
+                    </button>
+                </div>
+            </div>
+
+            {/* Masquer orphelins */}
+            <div className="graph-settings-row">
+                <label className="graph-settings-label">Filtres</label>
+                <label className="graph-settings-checkbox">
+                    <input
+                        type="checkbox"
+                        checked={settings.hideOrphans}
+                        onChange={(e) =>
+                            onChange({
+                                ...settings,
+                                hideOrphans: e.target.checked,
+                            })
+                        }
+                    />
+                    <span>Masquer les orphelins</span>
+                </label>
+            </div>
+
+            {/* Filtres par promo */}
+            {promos && promos.length > 0 && (
+                <div className="graph-settings-row">
+                    <label className="graph-settings-label">
+                        Promos visibles
+                    </label>
+                    <div className="graph-settings-promo-list">
+                        {promos.map((promo) => {
+                            const hidden = (
+                                settings.hiddenPromos || []
+                            ).includes(promo);
+                            const color = promoColors?.[promo] || "#a78bfa";
+                            return (
+                                <label
+                                    key={promo}
+                                    className="graph-settings-checkbox"
+                                    style={{ marginBottom: "4px" }}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={!hidden}
+                                        onChange={() => togglePromo(promo)}
+                                    />
+                                    <span
+                                        className="graph-settings-legend-dot"
+                                        style={{ background: color }}
+                                    />
+                                    <span>Promo {promo}</span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
             {/* Légende couleurs hiérarchie */}
             <div className="graph-settings-row">
                 <label className="graph-settings-label">
@@ -154,7 +253,7 @@ export default function GraphSettings({
                             className="graph-settings-legend-dot"
                             style={{ background: "#3b82f6" }}
                         />
-                        <span>Filliots</span>
+                        <span>Fillots</span>
                     </div>
                 </div>
             </div>

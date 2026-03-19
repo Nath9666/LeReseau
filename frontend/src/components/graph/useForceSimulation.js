@@ -47,6 +47,22 @@ export default function useForceSimulation(graphData, settings, onTick) {
         nodesRef.current = nodes;
         linksRef.current = links;
 
+        // Calculer cibles de cluster par promo
+        const promoSet = [
+            ...new Set(nodes.map((n) => n.promo).filter(Boolean)),
+        ].sort();
+        const promoTargets = {};
+        const clusterRadius = 200;
+        promoSet.forEach((p, i) => {
+            const angle = (2 * Math.PI * i) / promoSet.length - Math.PI / 2;
+            promoTargets[p] = {
+                x: Math.cos(angle) * clusterRadius,
+                y: Math.sin(angle) * clusterRadius,
+            };
+        });
+
+        const clusterStr = settings.clusterStrength || 0;
+
         const sim = forceSimulation(nodes)
             .force(
                 "link",
@@ -60,9 +76,24 @@ export default function useForceSimulation(graphData, settings, onTick) {
                 "collide",
                 forceCollide().radius((d) => (d.__radius || 4) + 2),
             )
-            // Use forceX/forceY with configurable strength to pull nodes to center
-            .force("x", forceX(0).strength(settings.centerForce))
-            .force("y", forceY(0).strength(settings.centerForce))
+            .force(
+                "x",
+                forceX((d) => {
+                    if (clusterStr > 0 && promoTargets[d.promo]) {
+                        return promoTargets[d.promo].x;
+                    }
+                    return 0;
+                }).strength(clusterStr > 0 ? clusterStr : settings.centerForce),
+            )
+            .force(
+                "y",
+                forceY((d) => {
+                    if (clusterStr > 0 && promoTargets[d.promo]) {
+                        return promoTargets[d.promo].y;
+                    }
+                    return 0;
+                }).strength(clusterStr > 0 ? clusterStr : settings.centerForce),
+            )
             .velocityDecay(0.35)
             .alphaDecay(settings.animate ? 0 : 0.02)
             .on("tick", () => {
@@ -83,11 +114,44 @@ export default function useForceSimulation(graphData, settings, onTick) {
         const sim = simRef.current;
         if (!sim) return;
 
+        const nodes = nodesRef.current;
+        const promoSet = [
+            ...new Set(nodes.map((n) => n.promo).filter(Boolean)),
+        ].sort();
+        const promoTargets = {};
+        const clusterRadius = 200;
+        promoSet.forEach((p, i) => {
+            const angle = (2 * Math.PI * i) / promoSet.length - Math.PI / 2;
+            promoTargets[p] = {
+                x: Math.cos(angle) * clusterRadius,
+                y: Math.sin(angle) * clusterRadius,
+            };
+        });
+
+        const clusterStr = settings.clusterStrength || 0;
+
         sim.force("charge")?.strength(-settings.repulsion);
         sim.force("link")?.distance(settings.linkDistance);
-        // Update X/Y centering strength (forceCenter has no strength API)
-        sim.force("x")?.strength(settings.centerForce);
-        sim.force("y")?.strength(settings.centerForce);
+
+        sim.force(
+            "x",
+            forceX((d) => {
+                if (clusterStr > 0 && promoTargets[d.promo]) {
+                    return promoTargets[d.promo].x;
+                }
+                return 0;
+            }).strength(clusterStr > 0 ? clusterStr : settings.centerForce),
+        );
+        sim.force(
+            "y",
+            forceY((d) => {
+                if (clusterStr > 0 && promoTargets[d.promo]) {
+                    return promoTargets[d.promo].y;
+                }
+                return 0;
+            }).strength(clusterStr > 0 ? clusterStr : settings.centerForce),
+        );
+
         sim.alphaDecay(settings.animate ? 0 : 0.02);
 
         if (settings.animate) {

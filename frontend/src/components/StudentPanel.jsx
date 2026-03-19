@@ -263,7 +263,9 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                 s.id !== studentId &&
                                                 !student.parrains.some(
                                                     (p) => p.id === s.id,
-                                                ),
+                                                ) &&
+                                                parseInt(s.promo) >=
+                                                    parseInt(student.promo),
                                         )
                                         .slice()
                                         .sort((a, b) =>
@@ -332,7 +334,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
 
                     <div className="panel-section">
                         <div className="panel-section-title">
-                            Filliots ({student.filliots.length})
+                            Fillots ({student.filliots.length})
                         </div>
                         {student.filliots.length > 0 ? (
                             <ul className="panel-list">
@@ -417,7 +419,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                 fontWeight: "500",
                             }}
                         >
-                            + Ajouter un filliot
+                            + Ajouter un fillot
                         </button>
                         {showAddFilliot && (
                             <div style={{ marginTop: "10px" }}>
@@ -446,7 +448,9 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                 s.id !== studentId &&
                                                 !student.filliots.some(
                                                     (f) => f.id === s.id,
-                                                ),
+                                                ) &&
+                                                parseInt(s.promo) <=
+                                                    parseInt(student.promo),
                                         )
                                         .slice()
                                         .sort((a, b) =>

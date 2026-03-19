@@ -30,62 +30,120 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
     const [settingsVisible, setSettingsVisible] = useState(false);
     const [hoveredNode, setHoveredNode] = useState(null);
 
-    /* ─── Données dérivées ─── */
-    const nodeColors = useMemo(() => {
-        // Union-Find pour récupérer les racines uniques
-        const parent = {};
-        const rank = {};
-        for (const n of graphData.nodes) {
-            parent[n.id] = n.id;
-            rank[n.id] = 0;
-        }
-        function find(x) {
-            if (parent[x] !== x) parent[x] = find(parent[x]);
-            return parent[x];
-        }
-        function union(a, b) {
-            const pa = find(a),
-                pb = find(b);
-            if (pa === pb) return;
-            if (rank[pa] < rank[pb]) parent[pa] = pb;
-            else if (rank[pa] > rank[pb]) parent[pb] = pa;
-            else {
-                parent[pb] = pa;
-                rank[pa]++;
-            }
-        }
-        for (const l of graphData.links) {
-            const s = typeof l.source === "object" ? l.source.id : l.source;
-            const t = typeof l.target === "object" ? l.target.id : l.target;
-            union(s, t);
-        }
-        const roots = [...new Set(graphData.nodes.map((n) => find(n.id)))];
+    /* ─── Liste triée des promos ─── */
+    const promos = useMemo(() => {
+        const set = new Set(
+            graphData.nodes.map((n) => n.promo).filter(Boolean),
+        );
+        return [...set].sort();
+    }, [graphData.nodes]);
 
-        // Générer une palette harmonieuse et l'assigner aux racines
-        const compMap = assignColors(roots, {
+    /* ─── Couleurs par promo (stable) ─── */
+    const promoColorMap = useMemo(() => {
+        return assignColors(promos, {
             startHue: 25,
             saturation: 62,
             lightness: 48,
         });
+    }, [promos]);
 
-        const colors = {};
-        for (const n of graphData.nodes) {
-            colors[n.id] = compMap[find(n.id)] || "#7f8c8d";
+    /* ─── Données filtrées (promos masquées + orphelins) ─── */
+    const filteredData = useMemo(() => {
+        const hidden = new Set(settings.hiddenPromos || []);
+        let nodes = graphData.nodes;
+        let links = graphData.links;
+
+        // Filtrer les promos masquées
+        if (hidden.size > 0) {
+            const visibleIds = new Set(
+                nodes.filter((n) => !hidden.has(n.promo)).map((n) => n.id),
+            );
+            nodes = nodes.filter((n) => visibleIds.has(n.id));
+            links = links.filter((l) => {
+                const s = typeof l.source === "object" ? l.source.id : l.source;
+                const t = typeof l.target === "object" ? l.target.id : l.target;
+                return visibleIds.has(s) && visibleIds.has(t);
+            });
         }
+
+        // Masquer les orphelins
+        if (settings.hideOrphans) {
+            const connected = new Set();
+            for (const l of links) {
+                const s = typeof l.source === "object" ? l.source.id : l.source;
+                const t = typeof l.target === "object" ? l.target.id : l.target;
+                connected.add(s);
+                connected.add(t);
+            }
+            nodes = nodes.filter((n) => connected.has(n.id));
+        }
+
+        return { nodes, links };
+    }, [graphData, settings.hiddenPromos, settings.hideOrphans]);
+
+    /* ─── Couleur des nœuds ─── */
+    const nodeColors = useMemo(() => {
+        const colors = {};
+
+        if (settings.colorMode === "promo") {
+            for (const n of filteredData.nodes) {
+                colors[n.id] = promoColorMap[n.promo] || "#7f8c8d";
+            }
+        } else {
+            // Union-Find pour colorer par composante connexe
+            const parent = {};
+            const rank = {};
+            for (const n of filteredData.nodes) {
+                parent[n.id] = n.id;
+                rank[n.id] = 0;
+            }
+            function find(x) {
+                if (parent[x] !== x) parent[x] = find(parent[x]);
+                return parent[x];
+            }
+            function union(a, b) {
+                const pa = find(a),
+                    pb = find(b);
+                if (pa === pb) return;
+                if (rank[pa] < rank[pb]) parent[pa] = pb;
+                else if (rank[pa] > rank[pb]) parent[pb] = pa;
+                else {
+                    parent[pb] = pa;
+                    rank[pa]++;
+                }
+            }
+            for (const l of filteredData.links) {
+                const s = typeof l.source === "object" ? l.source.id : l.source;
+                const t = typeof l.target === "object" ? l.target.id : l.target;
+                union(s, t);
+            }
+            const roots = [
+                ...new Set(filteredData.nodes.map((n) => find(n.id))),
+            ];
+            const compMap = assignColors(roots, {
+                startHue: 25,
+                saturation: 62,
+                lightness: 48,
+            });
+            for (const n of filteredData.nodes) {
+                colors[n.id] = compMap[find(n.id)] || "#7f8c8d";
+            }
+        }
+
         return colors;
-    }, [graphData.nodes, graphData.links]);
+    }, [filteredData, settings.colorMode, promoColorMap]);
 
     const filliotCounts = useMemo(
-        () => computeFilliotCounts(graphData.links),
-        [graphData.links],
+        () => computeFilliotCounts(filteredData.links),
+        [filteredData.links],
     );
 
     const neighborSet = useMemo(
         () =>
             selectedStudent
-                ? getNeighborSet(selectedStudent.id, graphData.links)
+                ? getNeighborSet(selectedStudent.id, filteredData.links)
                 : null,
-        [selectedStudent, graphData.links],
+        [selectedStudent, filteredData.links],
     );
 
     const hierarchyMap = useMemo(
@@ -93,11 +151,11 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
             selectedStudent
                 ? getHierarchyMap(
                       selectedStudent.id,
-                      graphData.links,
+                      filteredData.links,
                       settings.hierarchyDepth,
                   )
                 : null,
-        [selectedStudent, graphData.links, settings.hierarchyDepth],
+        [selectedStudent, filteredData.links, settings.hierarchyDepth],
     );
 
     /* ─── Rayon d'un nœud ─── */
@@ -114,17 +172,17 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
 
     /* ─── Simulation D3 ─── */
     const { simRef, reheat, getNodes, getLinks } = useForceSimulation(
-        graphData,
+        filteredData,
         settings,
         null,
     );
 
-    /* Stocker le rayon sur chaque nœud (pour collide) */
+    /* Stopper le rayon sur chaque nœud (pour collide) */
     useMemo(() => {
-        for (const n of graphData.nodes) {
+        for (const n of filteredData.nodes) {
             n.__radius = getNodeRadius(n);
         }
-    }, [graphData.nodes, getNodeRadius]);
+    }, [filteredData.nodes, getNodeRadius]);
 
     /* ─── Fonction de rendu d'une frame ─── */
     const drawFrame = useCallback(
@@ -378,6 +436,8 @@ const Graph = forwardRef(({ graphData, selectedStudent, onNodeClick }, ref) => {
                 onChange={setSettings}
                 visible={settingsVisible}
                 onToggle={() => setSettingsVisible((v) => !v)}
+                promos={promos}
+                promoColors={promoColorMap}
             />
         </div>
     );
