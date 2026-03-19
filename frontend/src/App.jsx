@@ -6,6 +6,7 @@ import SearchBar from "./components/SearchBar";
 import AddStudentModal from "./components/AddStudentModal";
 import StudentPanel from "./components/StudentPanel";
 import IconUser from "./components/icon/IconUser";
+import Loading, { ErrorScreen } from "./components/Loading";
 
 function App() {
     const { data, loading, error, refetch } = useQuery(GET_GRAPH_DATA, {
@@ -60,29 +61,11 @@ function App() {
     }, [data]);
 
     if (loading && !data) {
-        return (
-            <div className="loading">
-                <div className="loading-spinner"></div>
-                <span>Chargement du réseau...</span>
-            </div>
-        );
+        return <Loading />;
     }
 
     if (error) {
-        return (
-            <div className="error">
-                <span>Erreur de connexion au serveur</span>
-                <p
-                    style={{
-                        fontSize: "13px",
-                        marginTop: "8px",
-                        color: "#1e1e1e",
-                    }}
-                >
-                    {error.message}
-                </p>
-            </div>
-        );
+        return <ErrorScreen message={error.message} />;
     }
 
     return (

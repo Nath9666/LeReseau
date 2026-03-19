@@ -5,6 +5,8 @@ import {
     DELETE_STUDENT,
     ADD_RELATION,
     DELETE_RELATION,
+    ARCHIVE_STUDENT,
+    UNARCHIVE_STUDENT,
 } from "../graphql/mutations";
 
 function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
@@ -16,6 +18,8 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
     const [deleteStudent] = useMutation(DELETE_STUDENT);
     const [addRelation] = useMutation(ADD_RELATION);
     const [deleteRelation] = useMutation(DELETE_RELATION);
+    const [archiveStudent] = useMutation(ARCHIVE_STUDENT);
+    const [unarchiveStudent] = useMutation(UNARCHIVE_STUDENT);
     const [showAddParrain, setShowAddParrain] = useState(false);
     const [showAddFilliot, setShowAddFilliot] = useState(false);
     const [selectedParrain, setSelectedParrain] = useState(null);
@@ -89,6 +93,31 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
         }
     };
 
+    const handleArchive = async () => {
+        if (
+            !window.confirm(
+                `Archiver ${student?.firstName} ${student?.lastName} ? L'élève sera masqué du graphe mais conservé en base.`,
+            )
+        )
+            return;
+        try {
+            await archiveStudent({ variables: { id: studentId } });
+            onClose();
+            onRefetch();
+        } catch (err) {
+            alert("Erreur : " + err.message);
+        }
+    };
+
+    const handleUnarchive = async () => {
+        try {
+            await unarchiveStudent({ variables: { id: studentId } });
+            onRefetch();
+        } catch (err) {
+            alert("Erreur : " + err.message);
+        }
+    };
+
     return (
         <div className="student-panel">
             <div className="panel-header">
@@ -135,28 +164,66 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                         </div>
                         {student.parrains.length > 0 ? (
                             <ul className="panel-list">
-                                {sortByName(student.parrains).map((p) => (
-                                    <li key={p.id} className="panel-list-item">
-                                        <div
-                                            onClick={() => onNavigate(p.id)}
-                                            style={{
-                                                cursor: "pointer",
-                                                flex: 1,
-                                            }}
+                                {sortByName(student.parrains).map((p) => {
+                                    const rel = student.parrainsRelations?.find(
+                                        (r) => r.parrain.id === p.id,
+                                    );
+                                    return (
+                                        <li
+                                            key={p.id}
+                                            className="panel-list-item"
                                         >
-                                            <span
-                                                className="panel-list-dot"
+                                            <div
+                                                onClick={() => onNavigate(p.id)}
                                                 style={{
-                                                    background: "#E17055",
+                                                    cursor: "pointer",
+                                                    flex: 1,
                                                 }}
-                                            ></span>
-                                            {p.firstName} {p.lastName}
-                                            <span className="panel-list-promo">
-                                                {p.promo}
-                                            </span>
-                                        </div>
-                                    </li>
-                                ))}
+                                            >
+                                                <span
+                                                    className="panel-list-dot"
+                                                    style={{
+                                                        background: "#E17055",
+                                                    }}
+                                                ></span>
+                                                {p.firstName} {p.lastName}
+                                                <span className="panel-list-promo">
+                                                    {p.promo}
+                                                </span>
+                                            </div>
+                                            {rel && (
+                                                <button
+                                                    onClick={() =>
+                                                        handleDeleteRelation(
+                                                            rel.id,
+                                                        )
+                                                    }
+                                                    title="Supprimer la relation"
+                                                    style={{
+                                                        background: "none",
+                                                        border: "none",
+                                                        cursor: "pointer",
+                                                        color: "#c4c4c0",
+                                                        fontSize: "14px",
+                                                        padding: "0 2px",
+                                                        lineHeight: 1,
+                                                        flexShrink: 0,
+                                                    }}
+                                                    onMouseEnter={(e) =>
+                                                        (e.currentTarget.style.color =
+                                                            "#e17055")
+                                                    }
+                                                    onMouseLeave={(e) =>
+                                                        (e.currentTarget.style.color =
+                                                            "#c4c4c0")
+                                                    }
+                                                >
+                                                    ✕
+                                                </button>
+                                            )}
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         ) : (
                             <div className="panel-empty">Aucun parrain</div>
@@ -280,28 +347,66 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                         </div>
                         {student.filliots.length > 0 ? (
                             <ul className="panel-list">
-                                {sortByName(student.filliots).map((f) => (
-                                    <li key={f.id} className="panel-list-item">
-                                        <div
-                                            onClick={() => onNavigate(f.id)}
-                                            style={{
-                                                cursor: "pointer",
-                                                flex: 1,
-                                            }}
+                                {sortByName(student.filliots).map((f) => {
+                                    const rel = student.filliotsRelations?.find(
+                                        (r) => r.filliot.id === f.id,
+                                    );
+                                    return (
+                                        <li
+                                            key={f.id}
+                                            className="panel-list-item"
                                         >
-                                            <span
-                                                className="panel-list-dot"
+                                            <div
+                                                onClick={() => onNavigate(f.id)}
                                                 style={{
-                                                    background: "#6C5CE7",
+                                                    cursor: "pointer",
+                                                    flex: 1,
                                                 }}
-                                            ></span>
-                                            {f.firstName} {f.lastName}
-                                            <span className="panel-list-promo">
-                                                {f.promo}
-                                            </span>
-                                        </div>
-                                    </li>
-                                ))}
+                                            >
+                                                <span
+                                                    className="panel-list-dot"
+                                                    style={{
+                                                        background: "#6C5CE7",
+                                                    }}
+                                                ></span>
+                                                {f.firstName} {f.lastName}
+                                                <span className="panel-list-promo">
+                                                    {f.promo}
+                                                </span>
+                                            </div>
+                                            {rel && (
+                                                <button
+                                                    onClick={() =>
+                                                        handleDeleteRelation(
+                                                            rel.id,
+                                                        )
+                                                    }
+                                                    title="Supprimer la relation"
+                                                    style={{
+                                                        background: "none",
+                                                        border: "none",
+                                                        cursor: "pointer",
+                                                        color: "#c4c4c0",
+                                                        fontSize: "14px",
+                                                        padding: "0 2px",
+                                                        lineHeight: 1,
+                                                        flexShrink: 0,
+                                                    }}
+                                                    onMouseEnter={(e) =>
+                                                        (e.currentTarget.style.color =
+                                                            "#6c5ce7")
+                                                    }
+                                                    onMouseLeave={(e) =>
+                                                        (e.currentTarget.style.color =
+                                                            "#c4c4c0")
+                                                    }
+                                                >
+                                                    ✕
+                                                </button>
+                                            )}
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         ) : (
                             <div className="panel-empty">Aucun filliot</div>
@@ -420,6 +525,41 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                     </div>
 
                     <div className="panel-actions">
+                        {student.archived ? (
+                            <button
+                                className="btn btn-sm"
+                                onClick={handleUnarchive}
+                                style={{
+                                    background: "#f5f5f5",
+                                    border: "1px solid #e3e2de",
+                                    padding: "8px",
+                                    borderRadius: "6px",
+                                    cursor: "pointer",
+                                    fontSize: "12px",
+                                    width: "100%",
+                                    marginBottom: "8px",
+                                }}
+                            >
+                                Désarchiver
+                            </button>
+                        ) : (
+                            <button
+                                className="btn btn-sm"
+                                onClick={handleArchive}
+                                style={{
+                                    background: "#f5f5f5",
+                                    border: "1px solid #e3e2de",
+                                    padding: "8px",
+                                    borderRadius: "6px",
+                                    cursor: "pointer",
+                                    fontSize: "12px",
+                                    width: "100%",
+                                    marginBottom: "8px",
+                                }}
+                            >
+                                Archiver
+                            </button>
+                        )}
                         <button
                             className="btn btn-danger btn-sm"
                             onClick={handleDelete}
