@@ -6,8 +6,12 @@ const typeDefs = gql`
         firstName: String!
         lastName: String!
         promo: String!
+        createdAt: String
+        archived: Boolean!
         parrains: [Student!]!
         filliots: [Student!]!
+        parrainsRelations: [Relation!]!
+        filliotsRelations: [Relation!]!
     }
 
     type Relation {
@@ -18,6 +22,7 @@ const typeDefs = gql`
 
     type Query {
         students: [Student!]!
+        archivedStudents: [Student!]!
         student(id: ID!): Student
         relations: [Relation!]!
     }
@@ -31,6 +36,8 @@ const typeDefs = gql`
         deleteStudent(id: ID!): Boolean!
         addRelation(parrainId: ID!, filliotId: ID!): Relation!
         deleteRelation(id: ID!): Boolean!
+        archiveStudent(id: ID!): Student!
+        unarchiveStudent(id: ID!): Student!
     }
 `;
 

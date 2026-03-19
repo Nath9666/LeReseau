@@ -5,15 +5,26 @@ const resolvers = {
     Query: {
         students: async () => {
             const result = await pool.query(
-                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo
-                 FROM students ORDER BY last_name, first_name`,
+                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo,
+                        created_at AS "createdAt", archived
+                 FROM students WHERE archived = FALSE ORDER BY last_name, first_name`,
+            );
+            return result.rows;
+        },
+
+        archivedStudents: async () => {
+            const result = await pool.query(
+                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo,
+                        created_at AS "createdAt", archived
+                 FROM students WHERE archived = TRUE ORDER BY last_name, first_name`,
             );
             return result.rows;
         },
 
         student: async (_, { id }) => {
             const result = await pool.query(
-                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo
+                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo,
+                        created_at AS "createdAt", archived
                  FROM students WHERE id = $1`,
                 [id],
             );
@@ -29,13 +40,40 @@ const resolvers = {
     Mutation: {
         addStudent: async (_, { firstName, lastName, promo }) => {
             const id = uuidv4();
+            const trimmed = firstName.trim();
+            const capitalizedFirstName =
+                trimmed.charAt(0).toUpperCase() +
+                trimmed.slice(1).toLowerCase();
             const upperLastName = lastName.trim().toUpperCase();
             const result = await pool.query(
                 `INSERT INTO students (id, first_name, last_name, promo)
                  VALUES ($1, $2, $3, $4)
-                 RETURNING id, first_name AS "firstName", last_name AS "lastName", promo`,
-                [id, firstName.trim(), upperLastName, promo.trim()],
+                 RETURNING id, first_name AS "firstName", last_name AS "lastName", promo,
+                           created_at AS "createdAt", archived`,
+                [id, capitalizedFirstName, upperLastName, promo.trim()],
             );
+            return result.rows[0];
+        },
+
+        archiveStudent: async (_, { id }) => {
+            const result = await pool.query(
+                `UPDATE students SET archived = TRUE WHERE id = $1
+                 RETURNING id, first_name AS "firstName", last_name AS "lastName", promo,
+                           created_at AS "createdAt", archived`,
+                [id],
+            );
+            if (!result.rows[0]) throw new Error("Élève introuvable.");
+            return result.rows[0];
+        },
+
+        unarchiveStudent: async (_, { id }) => {
+            const result = await pool.query(
+                `UPDATE students SET archived = FALSE WHERE id = $1
+                 RETURNING id, first_name AS "firstName", last_name AS "lastName", promo,
+                           created_at AS "createdAt", archived`,
+                [id],
+            );
+            if (!result.rows[0]) throw new Error("Élève introuvable.");
             return result.rows[0];
         },
 
@@ -82,7 +120,8 @@ const resolvers = {
     Student: {
         parrains: async (parent) => {
             const result = await pool.query(
-                `SELECT s.id, s.first_name AS "firstName", s.last_name AS "lastName", s.promo
+                `SELECT s.id, s.first_name AS "firstName", s.last_name AS "lastName", s.promo,
+                        s.created_at AS "createdAt", s.archived
                  FROM students s
                  JOIN relations r ON r.parrain_id = s.id
                  WHERE r.filliot_id = $1
@@ -94,11 +133,32 @@ const resolvers = {
 
         filliots: async (parent) => {
             const result = await pool.query(
-                `SELECT s.id, s.first_name AS "firstName", s.last_name AS "lastName", s.promo
+                `SELECT s.id, s.first_name AS "firstName", s.last_name AS "lastName", s.promo,
+                        s.created_at AS "createdAt", s.archived
                  FROM students s
                  JOIN relations r ON r.filliot_id = s.id
                  WHERE r.parrain_id = $1
                  ORDER BY s.first_name, s.last_name`,
+                [parent.id],
+            );
+            return result.rows;
+        },
+
+        parrainsRelations: async (parent) => {
+            const result = await pool.query(
+                `SELECT id, parrain_id, filliot_id
+                 FROM relations
+                 WHERE filliot_id = $1`,
+                [parent.id],
+            );
+            return result.rows;
+        },
+
+        filliotsRelations: async (parent) => {
+            const result = await pool.query(
+                `SELECT id, parrain_id, filliot_id
+                 FROM relations
+                 WHERE parrain_id = $1`,
                 [parent.id],
             );
             return result.rows;
@@ -108,7 +168,9 @@ const resolvers = {
     Relation: {
         parrain: async (parent) => {
             const result = await pool.query(
-                "SELECT * FROM students WHERE id = $1",
+                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo,
+                        created_at AS "createdAt", archived
+                 FROM students WHERE id = $1`,
                 [parent.parrain_id],
             );
             return result.rows[0];
@@ -116,7 +178,9 @@ const resolvers = {
 
         filliot: async (parent) => {
             const result = await pool.query(
-                "SELECT * FROM students WHERE id = $1",
+                `SELECT id, first_name AS "firstName", last_name AS "lastName", promo,
+                        created_at AS "createdAt", archived
+                 FROM students WHERE id = $1`,
                 [parent.filliot_id],
             );
             return result.rows[0];

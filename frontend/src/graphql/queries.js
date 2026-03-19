@@ -27,6 +27,8 @@ export const GET_STUDENT = gql`
             firstName
             lastName
             promo
+            createdAt
+            archived
             parrains {
                 id
                 firstName
@@ -38,6 +40,18 @@ export const GET_STUDENT = gql`
                 firstName
                 lastName
                 promo
+            }
+            parrainsRelations {
+                id
+                parrain {
+                    id
+                }
+            }
+            filliotsRelations {
+                id
+                filliot {
+                    id
+                }
             }
         }
         students {

@@ -40,3 +40,21 @@ export const DELETE_RELATION = gql`
         deleteRelation(id: $id)
     }
 `;
+
+export const ARCHIVE_STUDENT = gql`
+    mutation ArchiveStudent($id: ID!) {
+        archiveStudent(id: $id) {
+            id
+            archived
+        }
+    }
+`;
+
+export const UNARCHIVE_STUDENT = gql`
+    mutation UnarchiveStudent($id: ID!) {
+        unarchiveStudent(id: $id) {
+            id
+            archived
+        }
+    }
+`;
