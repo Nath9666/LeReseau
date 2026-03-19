@@ -2,12 +2,11 @@ import React, { useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { GET_STUDENT } from "../graphql/queries";
 import {
-    DELETE_STUDENT,
     ADD_RELATION,
     DELETE_RELATION,
     ARCHIVE_STUDENT,
-    UNARCHIVE_STUDENT,
 } from "../graphql/mutations";
+import ConfirmModal from "./ConfirmModal";
 
 function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
     const { data, loading } = useQuery(GET_STUDENT, {
@@ -15,15 +14,14 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
         fetchPolicy: "cache-and-network",
     });
 
-    const [deleteStudent] = useMutation(DELETE_STUDENT);
     const [addRelation] = useMutation(ADD_RELATION);
     const [deleteRelation] = useMutation(DELETE_RELATION);
     const [archiveStudent] = useMutation(ARCHIVE_STUDENT);
-    const [unarchiveStudent] = useMutation(UNARCHIVE_STUDENT);
     const [showAddParrain, setShowAddParrain] = useState(false);
     const [showAddFilliot, setShowAddFilliot] = useState(false);
     const [selectedParrain, setSelectedParrain] = useState(null);
     const [selectedFilliot, setSelectedFilliot] = useState(null);
+    const [confirmAction, setConfirmAction] = useState(null);
 
     const student = data?.student;
     const sortByName = (arr) =>
@@ -33,20 +31,22 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
             }),
         );
 
-    const handleDelete = async () => {
-        if (
-            !window.confirm(
-                `Supprimer ${student?.firstName} ${student?.lastName} et toutes ses relations ?`,
-            )
-        )
-            return;
-        try {
-            await deleteStudent({ variables: { id: studentId } });
-            onClose();
-            onRefetch();
-        } catch (err) {
-            alert("Erreur : " + err.message);
-        }
+    const handleDelete = () => {
+        setConfirmAction({
+            title: "Supprimer cet élève ?",
+            message: `${student?.firstName} ${student?.lastName} sera retiré du réseau.`,
+            confirmLabel: "Supprimer",
+            danger: true,
+            action: async () => {
+                try {
+                    await archiveStudent({ variables: { id: studentId } });
+                    onClose();
+                    onRefetch();
+                } catch (err) {
+                    alert("Erreur : " + err.message);
+                }
+            },
+        });
     };
 
     const handleAddParrain = async () => {
@@ -83,39 +83,21 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
         }
     };
 
-    const handleDeleteRelation = async (relationId) => {
-        if (!window.confirm("Supprimer cette relation ?")) return;
-        try {
-            await deleteRelation({ variables: { id: relationId } });
-            onRefetch();
-        } catch (err) {
-            alert("Erreur : " + err.message);
-        }
-    };
-
-    const handleArchive = async () => {
-        if (
-            !window.confirm(
-                `Archiver ${student?.firstName} ${student?.lastName} ? L'élève sera masqué du graphe mais conservé en base.`,
-            )
-        )
-            return;
-        try {
-            await archiveStudent({ variables: { id: studentId } });
-            onClose();
-            onRefetch();
-        } catch (err) {
-            alert("Erreur : " + err.message);
-        }
-    };
-
-    const handleUnarchive = async () => {
-        try {
-            await unarchiveStudent({ variables: { id: studentId } });
-            onRefetch();
-        } catch (err) {
-            alert("Erreur : " + err.message);
-        }
+    const handleDeleteRelation = (relationId) => {
+        setConfirmAction({
+            title: "Supprimer cette relation ?",
+            message: "Le lien parrain / filliot sera supprimé.",
+            confirmLabel: "Supprimer",
+            danger: true,
+            action: async () => {
+                try {
+                    await deleteRelation({ variables: { id: relationId } });
+                    onRefetch();
+                } catch (err) {
+                    alert("Erreur : " + err.message);
+                }
+            },
+        });
     };
 
     return (
@@ -525,41 +507,6 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                     </div>
 
                     <div className="panel-actions">
-                        {student.archived ? (
-                            <button
-                                className="btn btn-sm"
-                                onClick={handleUnarchive}
-                                style={{
-                                    background: "#f5f5f5",
-                                    border: "1px solid #e3e2de",
-                                    padding: "8px",
-                                    borderRadius: "6px",
-                                    cursor: "pointer",
-                                    fontSize: "12px",
-                                    width: "100%",
-                                    marginBottom: "8px",
-                                }}
-                            >
-                                Désarchiver
-                            </button>
-                        ) : (
-                            <button
-                                className="btn btn-sm"
-                                onClick={handleArchive}
-                                style={{
-                                    background: "#f5f5f5",
-                                    border: "1px solid #e3e2de",
-                                    padding: "8px",
-                                    borderRadius: "6px",
-                                    cursor: "pointer",
-                                    fontSize: "12px",
-                                    width: "100%",
-                                    marginBottom: "8px",
-                                }}
-                            >
-                                Archiver
-                            </button>
-                        )}
                         <button
                             className="btn btn-danger btn-sm"
                             onClick={handleDelete}
@@ -568,6 +515,20 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                         </button>
                     </div>
                 </>
+            )}
+
+            {confirmAction && (
+                <ConfirmModal
+                    title={confirmAction.title}
+                    message={confirmAction.message}
+                    confirmLabel={confirmAction.confirmLabel}
+                    danger={confirmAction.danger}
+                    onCancel={() => setConfirmAction(null)}
+                    onConfirm={() => {
+                        setConfirmAction(null);
+                        confirmAction.action();
+                    }}
+                />
             )}
         </div>
     );

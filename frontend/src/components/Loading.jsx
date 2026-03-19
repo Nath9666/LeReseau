@@ -1,7 +1,13 @@
 import React, { useEffect, useRef } from "react";
 
 /* ─── Mini-constellation animée (Canvas) ─── */
-function ConstellationCanvas({ width = 320, height = 320, nodeCount = 18, linkProbability = 0.12, error = false }) {
+function ConstellationCanvas({
+    width = 320,
+    height = 320,
+    nodeCount = 18,
+    linkProbability = 0.12,
+    error = false,
+}) {
     const canvasRef = useRef(null);
     const nodesRef = useRef([]);
     const linksRef = useRef([]);
@@ -15,13 +21,17 @@ function ConstellationCanvas({ width = 320, height = 320, nodeCount = 18, linkPr
         // Générer les nœuds (planètes / étoiles)
         const nodes = [];
         for (let i = 0; i < nodeCount; i++) {
-            const angle = (Math.PI * 2 * i) / nodeCount + (Math.random() - 0.5) * 0.6;
-            const dist = 40 + Math.random() * (Math.min(width, height) / 2 - 60);
+            const angle =
+                (Math.PI * 2 * i) / nodeCount + (Math.random() - 0.5) * 0.6;
+            const dist =
+                40 + Math.random() * (Math.min(width, height) / 2 - 60);
             nodes.push({
                 x: cx + Math.cos(angle) * dist,
                 y: cy + Math.sin(angle) * dist,
                 r: 2 + Math.random() * 4,
-                orbitSpeed: (0.2 + Math.random() * 0.5) * (Math.random() > 0.5 ? 1 : -1),
+                orbitSpeed:
+                    (0.2 + Math.random() * 0.5) *
+                    (Math.random() > 0.5 ? 1 : -1),
                 orbitRadius: dist,
                 baseAngle: angle,
                 pulse: Math.random() * Math.PI * 2,
@@ -41,7 +51,9 @@ function ConstellationCanvas({ width = 320, height = 320, nodeCount = 18, linkPr
         }
         linksRef.current = links;
 
-        return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+        return () => {
+            if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        };
     }, [width, height, nodeCount, linkProbability, error]);
 
     useEffect(() => {
@@ -93,12 +105,25 @@ function ConstellationCanvas({ width = 320, height = 320, nodeCount = 18, linkPr
                 const r = n.r * pulse;
 
                 // Halo
-                const gradient = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 3);
+                const gradient = ctx.createRadialGradient(
+                    n.x,
+                    n.y,
+                    0,
+                    n.x,
+                    n.y,
+                    r * 3,
+                );
                 if (error) {
-                    gradient.addColorStop(0, `rgba(235, 87, 87, ${0.3 * pulse})`);
+                    gradient.addColorStop(
+                        0,
+                        `rgba(235, 87, 87, ${0.3 * pulse})`,
+                    );
                     gradient.addColorStop(1, "rgba(235, 87, 87, 0)");
                 } else {
-                    gradient.addColorStop(0, `hsla(${n.hue}, 80%, 70%, ${0.3 * pulse})`);
+                    gradient.addColorStop(
+                        0,
+                        `hsla(${n.hue}, 80%, 70%, ${0.3 * pulse})`,
+                    );
                     gradient.addColorStop(1, `hsla(${n.hue}, 80%, 70%, 0)`);
                 }
                 ctx.beginPath();
@@ -119,7 +144,9 @@ function ConstellationCanvas({ width = 320, height = 320, nodeCount = 18, linkPr
         };
 
         rafRef.current = requestAnimationFrame(draw);
-        return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+        return () => {
+            if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        };
     }, [width, height, error]);
 
     return (
@@ -142,7 +169,9 @@ const Loading = () => {
                     <div className="loading-planet" />
                     <div className="loading-ring" />
                 </div>
-                <span className="loading-screen-text">Chargement du réseau…</span>
+                <span className="loading-screen-text">
+                    Chargement du réseau…
+                </span>
             </div>
         </div>
     );
@@ -155,18 +184,28 @@ export const ErrorScreen = ({ message }) => {
             <ConstellationCanvas error />
             <div className="loading-screen-content">
                 <div className="error-icon">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#eb5757" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                        width="48"
+                        height="48"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#eb5757"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    >
                         <circle cx="12" cy="12" r="10" />
                         <line x1="15" y1="9" x2="9" y2="15" />
                         <line x1="9" y1="9" x2="15" y2="15" />
                     </svg>
                 </div>
-                <span className="loading-screen-text" style={{ color: "#eb5757" }}>
+                <span
+                    className="loading-screen-text"
+                    style={{ color: "#eb5757" }}
+                >
                     Connexion au réseau perdue
                 </span>
-                {message && (
-                    <p className="error-detail">{message}</p>
-                )}
+                {message && <p className="error-detail">{message}</p>}
             </div>
         </div>
     );

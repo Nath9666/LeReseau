@@ -196,8 +196,13 @@ body {
 }
 
 @keyframes textPulse {
-    0%, 100% { opacity: 0.5; }
-    50%      { opacity: 1; }
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+    50% {
+        opacity: 1;
+    }
 }
 
 /* Planète + anneau orbital */
@@ -216,12 +221,16 @@ body {
     margin: -8px 0 0 -8px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #c4b5fd, #7c3aed);
-    box-shadow: 0 0 20px rgba(167, 139, 250, 0.5), 0 0 60px rgba(167, 139, 250, 0.15);
+    box-shadow:
+        0 0 20px rgba(167, 139, 250, 0.5),
+        0 0 60px rgba(167, 139, 250, 0.15);
 }
 
 .loading-screen--error .loading-planet {
     background: radial-gradient(circle at 35% 35%, #fca5a5, #eb5757);
-    box-shadow: 0 0 20px rgba(235, 87, 87, 0.5), 0 0 60px rgba(235, 87, 87, 0.15);
+    box-shadow:
+        0 0 20px rgba(235, 87, 87, 0.5),
+        0 0 60px rgba(235, 87, 87, 0.15);
 }
 
 .loading-ring {
@@ -238,7 +247,9 @@ body {
 }
 
 @keyframes orbit {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Error icon */
@@ -247,11 +258,22 @@ body {
 }
 
 @keyframes errorShake {
-    0%, 100% { transform: translateX(0); }
-    20%      { transform: translateX(-6px); }
-    40%      { transform: translateX(6px); }
-    60%      { transform: translateX(-4px); }
-    80%      { transform: translateX(4px); }
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    20% {
+        transform: translateX(-6px);
+    }
+    40% {
+        transform: translateX(6px);
+    }
+    60% {
+        transform: translateX(-4px);
+    }
+    80% {
+        transform: translateX(4px);
+    }
 }
 
 .error-detail {
@@ -607,6 +629,59 @@ body {
     justify-content: flex-end;
     gap: 8px;
     margin-top: 24px;
+}
+
+/* ---- Confirm Modal ---- */
+.confirm-modal {
+    background: #0f1720;
+    border-radius: 12px;
+    padding: 28px;
+    width: 380px;
+    max-width: 90vw;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    animation: scaleIn 0.15s ease;
+    text-align: center;
+}
+
+.confirm-modal-icon {
+    margin-bottom: 16px;
+}
+
+.confirm-modal-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #e6edf3;
+    margin-bottom: 8px;
+}
+
+.confirm-modal-message {
+    font-size: 13px;
+    color: #9b9a97;
+    line-height: 1.5;
+    margin-bottom: 4px;
+}
+
+.confirm-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.confirm-modal-actions .btn {
+    min-width: 100px;
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+.btn-confirm-danger {
+    background: #eb5757;
+    color: #fff;
+    border: none;
+}
+
+.btn-confirm-danger:hover {
+    background: #d94444;
 }
 
 .form-error {
