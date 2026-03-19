@@ -264,7 +264,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                 !student.parrains.some(
                                                     (p) => p.id === s.id,
                                                 ) &&
-                                                parseInt(s.promo) >=
+                                                parseInt(s.promo) <=
                                                     parseInt(student.promo),
                                         )
                                         .slice()
@@ -449,7 +449,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                 !student.filliots.some(
                                                     (f) => f.id === s.id,
                                                 ) &&
-                                                parseInt(s.promo) <=
+                                                parseInt(s.promo) >=
                                                     parseInt(student.promo),
                                         )
                                         .slice()
