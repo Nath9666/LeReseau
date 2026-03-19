@@ -9,7 +9,11 @@ import {
 import ConfirmModal from "./ConfirmModal";
 
 function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
-    const { data, loading } = useQuery(GET_STUDENT, {
+    const {
+        data,
+        loading,
+        refetch: refetchStudent,
+    } = useQuery(GET_STUDENT, {
         variables: { id: studentId },
         fetchPolicy: "cache-and-network",
     });
@@ -60,6 +64,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
             });
             setShowAddParrain(false);
             setSelectedParrain(null);
+            refetchStudent();
             onRefetch();
         } catch (err) {
             alert("Erreur : " + err.message);
@@ -77,6 +82,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
             });
             setShowAddFilliot(false);
             setSelectedFilliot(null);
+            refetchStudent();
             onRefetch();
         } catch (err) {
             alert("Erreur : " + err.message);
@@ -92,6 +98,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
             action: async () => {
                 try {
                     await deleteRelation({ variables: { id: relationId } });
+                    refetchStudent();
                     onRefetch();
                 } catch (err) {
                     alert("Erreur : " + err.message);
