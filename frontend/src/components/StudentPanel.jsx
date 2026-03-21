@@ -263,9 +263,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                 s.id !== studentId &&
                                                 !student.parrains.some(
                                                     (p) => p.id === s.id,
-                                                ) &&
-                                                parseInt(s.promo) <=
-                                                    parseInt(student.promo),
+                                                ),
                                         )
                                         .slice()
                                         .sort((a, b) =>
@@ -448,9 +446,7 @@ function StudentPanel({ studentId, onClose, onNavigate, onRefetch }) {
                                                 s.id !== studentId &&
                                                 !student.filliots.some(
                                                     (f) => f.id === s.id,
-                                                ) &&
-                                                parseInt(s.promo) >=
-                                                    parseInt(student.promo),
+                                                ),
                                         )
                                         .slice()
                                         .sort((a, b) =>
