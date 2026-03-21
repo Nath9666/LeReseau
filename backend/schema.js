@@ -18,6 +18,7 @@ const typeDefs = gql`
         id: ID!
         parrain: Student!
         filliot: Student!
+        archived: Boolean!
     }
 
     type Query {

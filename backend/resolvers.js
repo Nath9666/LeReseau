@@ -32,7 +32,9 @@ const resolvers = {
         },
 
         relations: async () => {
-            const result = await pool.query("SELECT * FROM relations");
+            const result = await pool.query(
+                "SELECT * FROM relations WHERE archived = FALSE",
+            );
             return result.rows;
         },
     },
@@ -56,6 +58,7 @@ const resolvers = {
         },
 
         archiveStudent: async (_, { id }) => {
+            // Archiver l'étudiant
             const result = await pool.query(
                 `UPDATE students SET archived = TRUE WHERE id = $1
                  RETURNING id, first_name AS "firstName", last_name AS "lastName", promo,
@@ -63,10 +66,17 @@ const resolvers = {
                 [id],
             );
             if (!result.rows[0]) throw new Error("Élève introuvable.");
+
+            // Archiver toutes les relations où il est parrain ou filliot
+            await pool.query(
+                `UPDATE relations SET archived = TRUE WHERE parrain_id = $1 OR filliot_id = $1`,
+                [id],
+            );
             return result.rows[0];
         },
 
         unarchiveStudent: async (_, { id }) => {
+            // Désarchiver l'étudiant
             const result = await pool.query(
                 `UPDATE students SET archived = FALSE WHERE id = $1
                  RETURNING id, first_name AS "firstName", last_name AS "lastName", promo,
@@ -74,6 +84,12 @@ const resolvers = {
                 [id],
             );
             if (!result.rows[0]) throw new Error("Élève introuvable.");
+
+            // Désarchiver toutes les relations où il est parrain ou filliot
+            await pool.query(
+                `UPDATE relations SET archived = FALSE WHERE (parrain_id = $1 OR filliot_id = $1) AND archived = TRUE`,
+                [id],
+            );
             return result.rows[0];
         },
 
@@ -146,7 +162,7 @@ const resolvers = {
 
         parrainsRelations: async (parent) => {
             const result = await pool.query(
-                `SELECT id, parrain_id, filliot_id
+                `SELECT id, parrain_id, filliot_id, archived
                  FROM relations
                  WHERE filliot_id = $1`,
                 [parent.id],
@@ -156,7 +172,7 @@ const resolvers = {
 
         filliotsRelations: async (parent) => {
             const result = await pool.query(
-                `SELECT id, parrain_id, filliot_id
+                `SELECT id, parrain_id, filliot_id, archived
                  FROM relations
                  WHERE parrain_id = $1`,
                 [parent.id],
@@ -185,6 +201,8 @@ const resolvers = {
             );
             return result.rows[0];
         },
+
+        archived: (parent) => parent.archived,
     },
 };
 
