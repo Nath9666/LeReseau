@@ -26,9 +26,6 @@ export default function SchoolHomePage({ params }: PageProps<"/[ecole]">) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" disabled title="Arrive dans la phase 3">
-            <GitForkIcon /> Arbre de lignée
-          </Button>
           <Suspense
             fallback={
               <Button disabled>
@@ -51,11 +48,18 @@ export default function SchoolHomePage({ params }: PageProps<"/[ecole]">) {
 async function ExplorerButton({ params }: { params: PageProps<"/[ecole]">["params"] }) {
   const { ecole } = await params;
   return (
+    <>
+    <Button variant="outline" asChild>
+      <Link href={`/${ecole}/lignee`}>
+        <GitForkIcon /> Arbre de lignée
+      </Link>
+    </Button>
     <Button asChild>
       <Link href={`/${ecole}/explorer`}>
         <NetworkIcon /> Explorer le réseau
       </Link>
     </Button>
+    </>
   );
 }
 

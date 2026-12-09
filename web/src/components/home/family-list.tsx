@@ -16,7 +16,7 @@ export function FamilyList({ families, ecole }: { families: Family[]; ecole: str
           {families.map((f) => (
             <li key={f.id}>
               <Link
-                href={`/${ecole}/explorer?focus=${f.founder.id}`}
+                href={`/${ecole}/lignee?famille=${f.id}`}
                 className="flex items-center gap-4 rounded-lg px-2 py-2.5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring"
               >
               <div className="hidden w-[120px] shrink-0 -space-x-2 sm:flex">

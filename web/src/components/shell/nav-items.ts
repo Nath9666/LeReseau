@@ -24,9 +24,9 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "", label: "Accueil", icon: HomeIcon },
   { href: "/explorer", label: "Explorer le réseau", icon: NetworkIcon },
-  { href: "/lignee", label: "Arbre de lignée", icon: GitForkIcon, soon: true },
-  { href: "/annuaire", label: "Annuaire", icon: UsersIcon, soon: true },
-  { href: "/statistiques", label: "Statistiques", icon: BarChart3Icon, soon: true },
+  { href: "/lignee", label: "Arbre de lignée", icon: GitForkIcon },
+  { href: "/annuaire", label: "Annuaire", icon: UsersIcon },
+  { href: "/statistiques", label: "Statistiques", icon: BarChart3Icon },
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
