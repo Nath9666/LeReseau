@@ -1,5 +1,7 @@
 # LeRéseau
 
+> **Refonte en cours.** La nouvelle version (Next.js + Supabase) se trouve dans [`web/`](web/README.md). Les dossiers `frontend/` et `backend/` restent en place jusqu'à la fin de la migration.
+
 Application web de visualisation et de gestion des relations de parrainage entre élèves d'une école. Les liens parrain → fillot sont représentés sous forme de **graphe interactif** explorable en temps réel.
 
 ## Aperçu
@@ -29,8 +31,8 @@ Application web de visualisation et de gestion des relations de parrainage entre
 ### 1. Cloner le dépôt
 
 ```bash
-git clone https://github.com/Nath9666/le-reseau.git
-cd le-reseau
+git clone https://github.com/Nath9666/LeReseau.git
+cd LeReseau
 ```
 
 ### 2. Base de données
