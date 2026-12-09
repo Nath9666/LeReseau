@@ -14,7 +14,7 @@ export function FamilyList({ families }: { families: Family[] }) {
         <ul className="flex flex-col gap-1">
           {families.map((f) => (
             <li key={f.id} className="flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/60">
-              <div className="hidden -space-x-2 sm:flex">
+              <div className="hidden w-[120px] shrink-0 -space-x-2 sm:flex">
 
                 {f.members.slice(0, 4).map((m) => (
                   <StudentAvatar key={m.id} firstName={m.firstName} lastName={m.lastName} color={f.color} size="md" className="text-[11px]" />

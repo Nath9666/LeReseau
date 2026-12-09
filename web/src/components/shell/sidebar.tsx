@@ -1,14 +1,19 @@
 "use client";
 
+import type { School } from "@/lib/data/types";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
 import { NAV_ITEMS, SECONDARY_NAV } from "./nav-items";
+import { SchoolSwitcher } from "./school-switcher";
 
-export function Sidebar() {
+export function Sidebar({ school, schools }: { school: School; schools: School[] }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-sidebar lg:flex">
       <div className="flex h-16 items-center px-5">
-        <Logo />
+        <Logo href={`/${school.slug}`} />
+      </div>
+      <div className="px-3 pb-2">
+        <SchoolSwitcher current={school} schools={schools} />
       </div>
       <nav aria-label="Navigation principale" className="flex flex-1 flex-col gap-1 px-3 py-2">
         <p className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">Réseau</p>
@@ -23,4 +28,8 @@ export function Sidebar() {
       </nav>
     </aside>
   );
+}
+
+export function SidebarSkeleton() {
+  return <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r bg-sidebar lg:block" />;
 }

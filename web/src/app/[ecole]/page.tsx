@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { GitForkIcon, LinkIcon, NetworkIcon, UsersIcon, LayersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -7,14 +8,16 @@ import { PromoChart } from "@/components/home/promo-chart";
 import { RecentList } from "@/components/home/recent-list";
 import { StatCard } from "@/components/home/stat-card";
 import { computeFamilies } from "@/lib/data/families";
-import { getNetwork } from "@/lib/data/network";
+import { getNetwork, getSchool } from "@/lib/data/network";
 
-export default function HomePage() {
+export default function SchoolHomePage({ params }: PageProps<"/[ecole]">) {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:py-10">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-primary">Tableau de bord</p>
+          <Suspense fallback={<p className="text-sm font-medium text-primary">Tableau de bord</p>}>
+            <Eyebrow params={params} />
+          </Suspense>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Le réseau en un coup d’œil</h1>
           <p className="mt-2 max-w-xl text-muted-foreground">
             Parrains, filleuls et familles de l’école. Cherche quelqu’un avec{" "}
@@ -32,14 +35,21 @@ export default function HomePage() {
       </section>
 
       <Suspense fallback={<DashboardSkeleton />}>
-        <Dashboard />
+        <Dashboard params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function Dashboard() {
-  const network = await getNetwork();
+async function Eyebrow({ params }: { params: PageProps<"/[ecole]">["params"] }) {
+  const school = await getSchool((await params).ecole);
+  return <p className="text-sm font-medium text-primary">{school?.name ?? "Tableau de bord"}</p>;
+}
+
+async function Dashboard({ params }: { params: PageProps<"/[ecole]">["params"] }) {
+  const school = await getSchool((await params).ecole);
+  if (!school) notFound();
+  const network = await getNetwork(school.id);
   const { families, byStudent, generation } = computeFamilies(network);
 
   if (network.students.length === 0) return <EmptyState />;

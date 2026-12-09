@@ -16,7 +16,7 @@ import {
 import { Kbd } from "@/components/ui/kbd";
 import { StudentAvatar } from "@/components/ui/avatar";
 import { normalize } from "@/lib/utils";
-import { NAV_ITEMS, SECONDARY_NAV } from "./nav-items";
+import { NAV_ITEMS, SECONDARY_NAV, navHref } from "./nav-items";
 
 export interface SearchableStudent {
   id: string;
@@ -30,7 +30,7 @@ export interface SearchableStudent {
  * Recherche globale ⌘K / Ctrl+K : élèves et pages.
  * Recherche insensible aux accents et à la casse.
  */
-export function CommandMenu({ students }: { students: SearchableStudent[] }) {
+export function CommandMenu({ students, ecole }: { students: SearchableStudent[]; ecole: string }) {
   const [open, setOpen] = React.useState(false);
   const router = useRouter();
 
@@ -75,7 +75,7 @@ export function CommandMenu({ students }: { students: SearchableStudent[] }) {
       </button>
 
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandMenuBody students={students} onSelect={go} />
+        <CommandMenuBody students={students} ecole={ecole} onSelect={go} />
       </CommandDialog>
     </>
   );
@@ -83,9 +83,11 @@ export function CommandMenu({ students }: { students: SearchableStudent[] }) {
 
 function CommandMenuBody({
   students,
+  ecole,
   onSelect,
 }: {
   students: SearchableStudent[];
+  ecole: string;
   onSelect: (href: string, soon?: boolean) => void;
 }) {
   // Filtrage maison (shouldFilter=false) : cmdk ignore mal les accents.
@@ -108,7 +110,7 @@ function CommandMenuBody({
           {matches.length > 0 && (
             <CommandGroup heading={q ? "Élèves" : "Suggestions"}>
               {matches.map((s) => (
-                <CommandItem key={s.id} value={s.id} onSelect={() => onSelect(`/eleve/${s.id}`, true)}>
+                <CommandItem key={s.id} value={s.id} onSelect={() => onSelect(`/${ecole}/eleve/${s.id}`, true)}>
                   <StudentAvatar firstName={s.firstName} lastName={s.lastName} color={s.color} size="sm" />
                   <span className="flex-1 truncate">
                     {s.firstName} <span className="font-medium">{s.lastName}</span>
@@ -123,7 +125,7 @@ function CommandMenuBody({
               {pages.map((p) => {
                 const Icon = p.icon;
                 return (
-                  <CommandItem key={p.href} value={`page:${p.href}`} onSelect={() => onSelect(p.href, p.soon)}>
+                  <CommandItem key={p.href} value={`page:${p.href}`} onSelect={() => onSelect(navHref(p, ecole), p.soon)}>
                     <Icon />
                     <span className="flex-1">{p.label}</span>
                     {p.soon && <span className="text-xs text-muted-foreground">Bientôt</span>}
