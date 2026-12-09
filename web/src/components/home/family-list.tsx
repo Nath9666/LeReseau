@@ -1,8 +1,9 @@
 import { StudentAvatar } from "@/components/ui/avatar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Family } from "@/lib/data/families";
+import Link from "next/link";
+import { familyName, type Family } from "@/lib/data/families";
 
-export function FamilyList({ families }: { families: Family[] }) {
+export function FamilyList({ families, ecole }: { families: Family[]; ecole: string }) {
   const max = families[0]?.members.length ?? 1;
   return (
     <Card>
@@ -13,7 +14,11 @@ export function FamilyList({ families }: { families: Family[] }) {
       <CardContent>
         <ul className="flex flex-col gap-1">
           {families.map((f) => (
-            <li key={f.id} className="flex items-center gap-4 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/60">
+            <li key={f.id}>
+              <Link
+                href={`/${ecole}/explorer?focus=${f.founder.id}`}
+                className="flex items-center gap-4 rounded-lg px-2 py-2.5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring"
+              >
               <div className="hidden w-[120px] shrink-0 -space-x-2 sm:flex">
 
                 {f.members.slice(0, 4).map((m) => (
@@ -28,8 +33,7 @@ export function FamilyList({ families }: { families: Family[] }) {
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">
-                  Famille {f.founder.lastName.charAt(0)}
-                  {f.founder.lastName.slice(1).toLowerCase()}
+                  {familyName(f)}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
                   Fondée par {f.founder.firstName} {f.founder.lastName} · promo {f.founder.promo}
@@ -49,6 +53,7 @@ export function FamilyList({ families }: { families: Family[] }) {
                   {f.generations} génération{f.generations > 1 ? "s" : ""}
                 </p>
               </div>
+              </Link>
             </li>
           ))}
         </ul>

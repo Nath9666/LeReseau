@@ -37,7 +37,7 @@ export default function SchoolLayout({ children, params }: LayoutProps<"/[ecole]
         <Suspense fallback={<TopbarSkeleton />}>
           <SchoolTopbar params={params} />
         </Suspense>
-        <main id="contenu" className="flex-1">
+        <main id="contenu" className="flex flex-1 flex-col">
           {children}
         </main>
       </div>

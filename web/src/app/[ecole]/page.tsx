@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GitForkIcon, LinkIcon, NetworkIcon, UsersIcon, LayersIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,9 +29,15 @@ export default function SchoolHomePage({ params }: PageProps<"/[ecole]">) {
           <Button variant="outline" disabled title="Arrive dans la phase 3">
             <GitForkIcon /> Arbre de lignée
           </Button>
-          <Button disabled title="Arrive dans la phase 2">
-            <NetworkIcon /> Explorer le réseau
-          </Button>
+          <Suspense
+            fallback={
+              <Button disabled>
+                <NetworkIcon /> Explorer le réseau
+              </Button>
+            }
+          >
+            <ExplorerButton params={params} />
+          </Suspense>
         </div>
       </section>
 
@@ -38,6 +45,17 @@ export default function SchoolHomePage({ params }: PageProps<"/[ecole]">) {
         <Dashboard params={params} />
       </Suspense>
     </div>
+  );
+}
+
+async function ExplorerButton({ params }: { params: PageProps<"/[ecole]">["params"] }) {
+  const { ecole } = await params;
+  return (
+    <Button asChild>
+      <Link href={`/${ecole}/explorer`}>
+        <NetworkIcon /> Explorer le réseau
+      </Link>
+    </Button>
   );
 }
 
@@ -82,14 +100,14 @@ async function Dashboard({ params }: { params: PageProps<"/[ecole]">["params"] }
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <div className="min-w-0 lg:col-span-3">
-          <FamilyList families={linked.slice(0, 6)} />
+          <FamilyList families={linked.slice(0, 6)} ecole={school.slug} />
         </div>
         <div className="min-w-0 lg:col-span-2">
           <PromoChart counts={promoCounts} />
         </div>
       </section>
 
-      <RecentList students={recent} colorOf={(id) => byStudent.get(id)?.color ?? "var(--primary)"} />
+      <RecentList students={recent} ecole={school.slug} colorOf={(id) => byStudent.get(id)?.color ?? "var(--primary)"} />
     </>
   );
 }
