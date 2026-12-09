@@ -10,7 +10,10 @@ import {
 } from "lucide-react";
 
 export interface NavItem {
+  /** Chemin relatif à l'école (« » = accueil de l'école), sauf si `global`. */
   href: string;
+  /** Page hors école, chemin absolu. */
+  global?: boolean;
   label: string;
   icon: LucideIcon;
   /** Écran prévu dans une phase suivante. */
@@ -19,7 +22,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Accueil", icon: HomeIcon },
+  { href: "", label: "Accueil", icon: HomeIcon },
   { href: "/explorer", label: "Explorer le réseau", icon: NetworkIcon, soon: true },
   { href: "/lignee", label: "Arbre de lignée", icon: GitForkIcon, soon: true },
   { href: "/annuaire", label: "Annuaire", icon: UsersIcon, soon: true },
@@ -28,5 +31,10 @@ export const NAV_ITEMS: NavItem[] = [
 
 export const SECONDARY_NAV: NavItem[] = [
   { href: "/admin", label: "Administration", icon: ShieldIcon, soon: true, adminOnly: true },
-  { href: "/design", label: "Design system", icon: PaletteIcon },
+  { href: "/design", label: "Design system", icon: PaletteIcon, global: true },
 ];
+
+/** Construit l'URL d'un élément de navigation pour une école. */
+export function navHref(item: Pick<NavItem, "href" | "global">, ecole: string) {
+  return item.global ? item.href : `/${ecole}${item.href}`;
+}

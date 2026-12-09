@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-export function Logo() {
+export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+    <Link href={href} aria-label="LeRéseau, accueil" className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
       <span className="relative grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm">
         {/* Trois nœuds reliés : le réseau */}
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>

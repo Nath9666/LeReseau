@@ -1,4 +1,5 @@
-import { LogOutIcon, ShieldIcon, UserIcon } from "lucide-react";
+import Link from "next/link";
+import { LogOutIcon, SchoolIcon, ShieldIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,9 +10,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getViewer } from "@/lib/data/network";
+import type { School } from "@/lib/data/types";
 
-export async function UserMenu() {
-  const viewer = await getViewer();
+export async function UserMenu({ school }: { school: School }) {
+  const viewer = await getViewer(school.id);
   if (!viewer) return null;
   const label = viewer.isDemo ? "Mode démo" : (viewer.email ?? "Mon compte");
 
@@ -29,12 +31,17 @@ export async function UserMenu() {
           <span className="truncate text-sm font-medium text-foreground">{label}</span>
           <span className="flex items-center gap-1">
             {viewer.role === "admin" && <ShieldIcon className="size-3" />}
-            {viewer.role === "admin" ? "Administrateur" : "Membre"}
+            {viewer.role === "admin" ? "Administrateur" : "Membre"} · {school.name}
           </span>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/">
+            <SchoolIcon /> Toutes mes écoles
+          </Link>
+        </DropdownMenuItem>
         {!viewer.isDemo && (
           <>
-            <DropdownMenuSeparator />
             <form action="/auth/deconnexion" method="post">
               <DropdownMenuItem asChild>
                 <button type="submit" className="w-full">

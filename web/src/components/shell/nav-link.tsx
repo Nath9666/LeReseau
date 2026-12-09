@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import type { NavItem } from "./nav-items";
+import { navHref, type NavItem } from "./nav-items";
 
 export function NavLink({ item }: { item: NavItem }) {
   const pathname = usePathname();
-  const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+  const { ecole } = useParams<{ ecole?: string }>();
+  const href = navHref(item, ecole ?? "");
+  const active = item.href === "" ? pathname === href : pathname.startsWith(href);
   const Icon = item.icon;
 
   if (item.soon) {
@@ -26,7 +28,7 @@ export function NavLink({ item }: { item: NavItem }) {
 
   return (
     <Link
-      href={item.href}
+      href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring",

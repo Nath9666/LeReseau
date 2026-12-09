@@ -10,10 +10,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { NAV_ITEMS, SECONDARY_NAV } from "./nav-items";
+import { useParams } from "next/navigation";
+import { NAV_ITEMS, SECONDARY_NAV, navHref } from "./nav-items";
 
 export function MobileNav() {
   const items = [...NAV_ITEMS, ...SECONDARY_NAV];
+  const { ecole } = useParams<{ ecole?: string }>();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -34,7 +36,7 @@ export function MobileNav() {
                     <span className="ml-auto text-[10px] text-muted-foreground">Bientôt</span>
                   </span>
                 ) : (
-                  <Link href={item.href}>
+                  <Link href={navHref(item, ecole ?? "")}>
                     <Icon /> {item.label}
                   </Link>
                 )}

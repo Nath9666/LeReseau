@@ -1,5 +1,12 @@
 export type Role = "membre" | "admin";
 
+export interface School {
+  id: string;
+  /** Identifiant d'URL : /mon-ecole/... */
+  slug: string;
+  name: string;
+}
+
 export interface Student {
   id: string;
   firstName: string;
@@ -24,6 +31,7 @@ export interface Network {
 
 export interface Viewer {
   email: string | null;
+  /** Rôle dans l'école courante. */
   role: Role;
   isDemo: boolean;
 }

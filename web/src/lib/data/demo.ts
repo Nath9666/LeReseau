@@ -1,4 +1,4 @@
-import type { Network, Relation, Student } from "./types";
+import type { Network, Relation, School, Student } from "./types";
 
 /**
  * Jeu de données fictif et déterministe, utilisé quand Supabase
@@ -29,8 +29,8 @@ function rng(seed: number) {
   };
 }
 
-function buildDemoNetwork(): Network {
-  const rand = rng(2026);
+function buildDemoNetwork(seed: number, prefix: string, roots: number, firstPromo: number): Network {
+  const rand = rng(seed);
   const pick = <T,>(arr: T[]) => arr[Math.floor(rand() * arr.length)];
   const students: Student[] = [];
   const relations: Relation[] = [];
@@ -39,7 +39,7 @@ function buildDemoNetwork(): Network {
   const makeStudent = (promo: number): Student => {
     n += 1;
     const s: Student = {
-      id: `demo-${n.toString().padStart(3, "0")}`,
+      id: `${prefix}-${n.toString().padStart(3, "0")}`,
       firstName: pick(FIRST_NAMES),
       lastName: pick(LAST_NAMES),
       promo: String(promo),
@@ -49,9 +49,9 @@ function buildDemoNetwork(): Network {
     return s;
   };
 
-  let previous = Array.from({ length: 6 }, () => makeStudent(2019));
+  let previous = Array.from({ length: roots }, () => makeStudent(firstPromo));
 
-  for (let promo = 2020; promo <= 2026; promo++) {
+  for (let promo = firstPromo + 1; promo <= 2026; promo++) {
     const current: Student[] = [];
     for (const parrain of previous) {
       // Chaque élève a 0 à 3 filleuls dans la promo suivante.
@@ -60,7 +60,7 @@ function buildDemoNetwork(): Network {
       for (let i = 0; i < count; i++) {
         const filleul = makeStudent(promo);
         current.push(filleul);
-        relations.push({ id: `rel-${relations.length + 1}`, parrainId: parrain.id, filleulId: filleul.id });
+        relations.push({ id: `${prefix}-rel-${relations.length + 1}`, parrainId: parrain.id, filleulId: filleul.id });
       }
     }
     // Quelques élèves sans parrain démarrent de nouvelles familles.
@@ -87,4 +87,16 @@ function buildDemoNetwork(): Network {
   return { students, relations: unique, source: "demo" };
 }
 
-export const demoNetwork = buildDemoNetwork();
+export const demoSchools: School[] = [
+  { id: "ecole-demo", slug: "ecole-demo", name: "École démo" },
+  { id: "autre-ecole", slug: "autre-ecole", name: "Autre école" },
+];
+
+const networks: Record<string, Network> = {
+  "ecole-demo": buildDemoNetwork(2026, "demo", 6, 2019),
+  "autre-ecole": buildDemoNetwork(7, "autre", 3, 2022),
+};
+
+export function demoNetwork(schoolId: string): Network {
+  return networks[schoolId] ?? { students: [], relations: [], source: "demo" };
+}

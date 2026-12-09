@@ -1,25 +1,47 @@
 import "server-only";
+import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { demoNetwork } from "./demo";
-import type { Network, Viewer } from "./types";
+import { demoNetwork, demoSchools } from "./demo";
+import type { Network, School, Viewer } from "./types";
+
+/** Écoles auxquelles l'utilisateur connecté appartient (filtrées par la RLS). */
+export const getSchools = cache(async (): Promise<School[]> => {
+  if (!isSupabaseConfigured) return demoSchools;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("schools").select("id, slug, name").order("name");
+  if (error) throw new Error(error.message);
+  return data;
+});
+
+/** École correspondant au segment d'URL, ou null si inconnue ou inaccessible. */
+export const getSchool = cache(async (slug: string): Promise<School | null> => {
+  const schools = await getSchools();
+  return schools.find((s) => s.slug === slug) ?? null;
+});
 
 /**
- * Charge tout le réseau actif en 2 requêtes (au lieu de 2 par relation
- * avec l'ancienne API GraphQL). Les droits sont appliqués par la RLS.
+ * Charge le réseau actif d'une école en 2 requêtes (au lieu de 2 par
+ * relation avec l'ancienne API GraphQL). Les droits sont appliqués par la RLS.
  */
-export async function getNetwork(): Promise<Network> {
-  if (!isSupabaseConfigured) return demoNetwork;
+export const getNetwork = cache(async (schoolId: string): Promise<Network> => {
+  if (!isSupabaseConfigured) return demoNetwork(schoolId);
 
   const supabase = await createClient();
   const [studentsRes, relationsRes] = await Promise.all([
     supabase
       .from("students")
       .select("id, first_name, last_name, promo, created_at")
+      .eq("school_id", schoolId)
       .eq("archived", false)
       .order("last_name")
       .order("first_name"),
-    supabase.from("relations").select("id, parrain_id, filliot_id").eq("archived", false),
+    supabase
+      .from("relations")
+      .select("id, parrain_id, filliot_id")
+      .eq("school_id", schoolId)
+      .eq("archived", false),
   ]);
 
   if (studentsRes.error) throw new Error(studentsRes.error.message);
@@ -39,10 +61,10 @@ export async function getNetwork(): Promise<Network> {
     .filter((r) => active.has(r.parrainId) && active.has(r.filleulId));
 
   return { students, relations, source: "supabase" };
-}
+});
 
-/** Utilisateur connecté et son rôle. */
-export async function getViewer(): Promise<Viewer | null> {
+/** Utilisateur connecté et son rôle dans l'école donnée. */
+export const getViewer = cache(async (schoolId: string): Promise<Viewer | null> => {
   if (!isSupabaseConfigured) return { email: null, role: "admin", isDemo: true };
 
   const supabase = await createClient();
@@ -50,15 +72,16 @@ export async function getViewer(): Promise<Viewer | null> {
   const claims = data?.claims;
   if (!claims) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
+  const { data: membership } = await supabase
+    .from("memberships")
     .select("role")
-    .eq("id", claims.sub)
+    .eq("user_id", claims.sub)
+    .eq("school_id", schoolId)
     .maybeSingle();
 
   return {
     email: (claims.email as string | undefined) ?? null,
-    role: profile?.role === "admin" ? "admin" : "membre",
+    role: membership?.role === "admin" ? "admin" : "membre",
     isDemo: false,
   };
-}
+});
