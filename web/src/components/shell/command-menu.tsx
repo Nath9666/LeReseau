@@ -110,7 +110,7 @@ function CommandMenuBody({
           {matches.length > 0 && (
             <CommandGroup heading={q ? "Élèves" : "Suggestions"}>
               {matches.map((s) => (
-                <CommandItem key={s.id} value={s.id} onSelect={() => onSelect(`/${ecole}/eleve/${s.id}`, true)}>
+                <CommandItem key={s.id} value={s.id} onSelect={() => onSelect(`/${ecole}/eleve/${s.id}`)}>
                   <StudentAvatar firstName={s.firstName} lastName={s.lastName} color={s.color} size="sm" />
                   <span className="flex-1 truncate">
                     {s.firstName} <span className="font-medium">{s.lastName}</span>

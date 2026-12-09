@@ -123,3 +123,9 @@ export function computeFamilies({ students, relations }: Pick<Network, "students
   families.sort((a, b) => b.members.length - a.members.length);
   return { families, byStudent, generation };
 }
+
+/** Nom d'affichage d'une famille : « Famille Martin ». */
+export function familyName(family: Family) {
+  const n = family.founder.lastName;
+  return `Famille ${n.charAt(0)}${n.slice(1).toLowerCase()}`;
+}
