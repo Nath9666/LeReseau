@@ -29,6 +29,10 @@ describe("validateStudent", () => {
     expect(validateStudent({ firstName: "A", lastName: "B", promo: "25" }).ok).toBe(false);
     expect(validateStudent({ firstName: " ", lastName: "B", promo: "2025" }).ok).toBe(false);
   });
+
+  it("accepte un libellé de promo comme « hors école »", () => {
+    expect(validateStudent({ firstName: "A", lastName: "B", promo: "hors école" }).ok).toBe(true);
+  });
 });
 
 describe("isEmail", () => {

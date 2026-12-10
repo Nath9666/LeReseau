@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { relations, students } from "@/test/fixtures";
 import { computeFamilies, familyColor } from "./families";
+import { hideReciprocalLinks } from "./reciprocal";
 import { ancestorLevels, coFilleuls, countTree, descendantTree, indexNetwork, lineageIds } from "./lineage";
 
 const network = { students, relations };
@@ -63,5 +64,25 @@ describe("données avec boucles", () => {
     expect(generation.get("b1")).toBe(0);
     expect(generation.get("b2")).toBe(1);
     expect(byStudent.get("b1")!.generations).toBe(2);
+  });
+});
+
+describe("hideReciprocalLinks", () => {
+  const people = [
+    { id: "old", promo: "2023" },
+    { id: "young", promo: "2025" },
+    { id: "x", promo: "2025" },
+    { id: "y", promo: "2025" },
+    { id: "out", promo: "hors école" },
+  ];
+  const link = (parrainId: string, filleulId: string) => ({ parrainId, filleulId });
+
+  it("garde le vrai parrainage et masque le lien d'amitié", () => {
+    const kept = hideReciprocalLinks(people, [link("old", "young"), link("young", "old"), link("x", "out")]);
+    expect(kept).toEqual([link("old", "young"), link("x", "out")]);
+  });
+
+  it("masque les deux liens quand on ne peut pas trancher", () => {
+    expect(hideReciprocalLinks(people, [link("x", "y"), link("y", "x"), link("out", "x"), link("x", "out")])).toEqual([]);
   });
 });

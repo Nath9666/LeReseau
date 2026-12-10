@@ -6,6 +6,16 @@ export interface StudentInput {
   promo: string;
 }
 
+/**
+ * Une promo est une année sur 4 chiffres, ou un libellé libre pour les cas
+ * particuliers (« hors école »…). Un nombre qui n'est pas une année (« 25 »)
+ * est refusé, car c'est presque toujours une faute de frappe.
+ */
+export function isValidPromo(promo: string): boolean {
+  if (/^\d{4}$/.test(promo)) return true;
+  return /\p{L}/u.test(promo) && promo.length <= 30;
+}
+
 /** Nettoie et valide un élève saisi dans un formulaire. */
 export function validateStudent(input: StudentInput): { ok: true; value: StudentInput } | { ok: false; error: string } {
   const value = {
@@ -15,7 +25,8 @@ export function validateStudent(input: StudentInput): { ok: true; value: Student
   };
   if (!value.firstName || !value.lastName) return { ok: false, error: "Le prénom et le nom sont obligatoires." };
   if (value.firstName.length > 80 || value.lastName.length > 80) return { ok: false, error: "Nom trop long (80 caractères max)." };
-  if (!/^\d{4}$/.test(value.promo)) return { ok: false, error: "La promo doit être une année sur 4 chiffres (ex. 2025)." };
+  if (!isValidPromo(value.promo))
+    return { ok: false, error: "La promo doit être une année sur 4 chiffres (ex. 2025) ou un libellé comme « hors école »." };
   return { ok: true, value };
 }
 
