@@ -77,9 +77,8 @@ function StudentForm({ ecole, student, onDone }: { ecole: string; student: Admin
         <Input
           id="promo"
           required
-          inputMode="numeric"
-          pattern="\d{4}"
-          title="Une année sur 4 chiffres, par exemple 2025"
+          maxLength={30}
+          title="Une année sur 4 chiffres (ex. 2025) ou un libellé comme « hors école »"
           value={form.promo}
           onChange={set("promo")}
         />

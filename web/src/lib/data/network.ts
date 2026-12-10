@@ -3,6 +3,7 @@ import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { demoNetwork, demoSchools } from "./demo";
+import { hideReciprocalLinks } from "./reciprocal";
 import type { Network, School, Viewer } from "./types";
 
 /** Écoles auxquelles l'utilisateur connecté appartient (filtrées par la RLS). */
@@ -55,10 +56,12 @@ export const getNetwork = cache(async (schoolId: string): Promise<Network> => {
     createdAt: s.created_at as string,
   }));
   const active = new Set(students.map((s) => s.id));
-  const relations = relationsRes.data
+  const linked = relationsRes.data
     .map((r) => ({ id: r.id as string, parrainId: r.parrain_id as string, filleulId: r.filliot_id as string }))
     // Ignore les liens vers des élèves archivés (incohérence de l'ancienne API).
     .filter((r) => active.has(r.parrainId) && active.has(r.filleulId));
+  // Les liens en retour (« meilleurs potes ») ne sont pas des parrainages.
+  const relations = hideReciprocalLinks(students, linked);
 
   return { students, relations, source: "supabase" };
 });

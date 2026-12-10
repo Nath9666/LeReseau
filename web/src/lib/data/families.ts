@@ -73,26 +73,34 @@ export function computeFamilies({ students, relations }: Pick<Network, "students
     groups.set(root, list);
   }
 
-  // Générations : parcours en largeur depuis les élèves sans parrain.
+  // Générations : distance au plus proche ancêtre sans parrain (parcours en
+  // largeur, chaque élève visité une seule fois). Résiste aux boucles des
+  // données (A parrain de B et B parrain de A) : une boucle sans aucun
+  // élève « racine » démarre de son membre le plus ancien.
   const children = new Map<string, string[]>();
   const hasParrain = new Set<string>();
   for (const r of relations) {
+    if (!parent.has(r.parrainId) || !parent.has(r.filleulId)) continue;
     children.set(r.parrainId, [...(children.get(r.parrainId) ?? []), r.filleulId]);
     hasParrain.add(r.filleulId);
   }
   const generation = new Map<string, number>();
-  const queue = students.filter((s) => !hasParrain.has(s.id)).map((s) => s.id);
-  for (const id of queue) generation.set(id, 0);
-  while (queue.length) {
-    const id = queue.shift()!;
-    const g = generation.get(id)!;
-    for (const child of children.get(id) ?? []) {
-      if ((generation.get(child) ?? -1) < g + 1) {
+  const spread = (roots: string[]) => {
+    const queue = roots.filter((id) => !generation.has(id));
+    for (const id of queue) generation.set(id, 0);
+    for (let i = 0; i < queue.length; i++) {
+      const g = generation.get(queue[i])!;
+      for (const child of children.get(queue[i]) ?? []) {
+        if (generation.has(child)) continue;
         generation.set(child, g + 1);
         queue.push(child);
       }
     }
-  }
+  };
+  spread(students.filter((s) => !hasParrain.has(s.id)).map((s) => s.id));
+  const seniority = (a: Student, b: Student) =>
+    a.promo.localeCompare(b.promo) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
+  for (const s of [...students].sort(seniority)) if (!generation.has(s.id)) spread([s.id]);
 
   const families: Family[] = [];
   const byStudent = new Map<string, Family>();

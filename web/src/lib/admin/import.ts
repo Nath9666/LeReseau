@@ -1,4 +1,5 @@
 import { normalize } from "@/lib/utils";
+import { isValidPromo } from "./validation";
 
 export interface ImportRow {
   line: number;
@@ -85,7 +86,7 @@ export function planImport(rows: ImportRow[], existing: ExistingStudent[]): Impo
     const promo = r.promo.trim();
     let status: RowStatus;
     if (!firstName || !lastName || !promo) status = { kind: "error", message: "Prénom, nom et promo sont obligatoires." };
-    else if (!/^\d{4}$/.test(promo)) status = { kind: "error", message: "La promo doit être une année (ex. 2025)." };
+    else if (!isValidPromo(promo)) status = { kind: "error", message: "La promo doit être une année (ex. 2025) ou un libellé comme « hors école »." };
     else if (seen.has(`${keyOf(r)}|${promo}`)) status = { kind: "error", message: "Ligne en double dans le fichier." };
     else {
       const match = existingByKey.get(keyOf(r))?.find((s) => s.promo === promo);
