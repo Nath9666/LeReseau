@@ -11,6 +11,7 @@ export type LoginState = { status: "idle" | "sent" | "error"; message?: string; 
 export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const next = safeNextPath(formData.get("next"));
+  const captchaToken = String(formData.get("captchaToken") ?? "") || undefined;
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { status: "error", message: "Adresse e-mail invalide.", email };
@@ -24,6 +25,7 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
+      captchaToken,
       emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
@@ -49,6 +51,8 @@ function explainAuthError(error: { status?: number; code?: string; message: stri
       return "La connexion par e-mail est désactivée dans Supabase (Authentication > Sign In / Providers > Email).";
     case "email_address_not_authorized":
       return "Le serveur mail par défaut de Supabase n’envoie qu’aux membres de l’équipe du projet. Ajoute cette adresse à l’équipe ou configure un SMTP.";
+    case "captcha_failed":
+      return "La vérification anti-robot a échoué. Recharge la page et réessaie.";
     case "email_address_invalid":
       return "Supabase refuse cette adresse e-mail.";
   }

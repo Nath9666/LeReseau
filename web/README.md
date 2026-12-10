@@ -27,6 +27,16 @@ Pour brancher les vraies données :
 3. Dans Supabase > Authentication > URL Configuration, ajouter `http://localhost:3000/auth/confirm` (et l'URL de prod) aux Redirect URLs.
 4. Se connecter une première fois, puis s'ajouter comme admin de l'école (requête en fin du script multi-écoles).
 
+## Anti-robot (CAPTCHA)
+
+L'inscription est libre : un CAPTCHA Cloudflare Turnstile, le plus souvent invisible, empêche les robots de déclencher des e-mails.
+
+1. Cloudflare > Turnstile > Add widget : nom « LeRéseau », domaines de l'app (domaine de prod, `vercel.app`, `localhost`), mode « Managed ». Noter la clé de site et la clé secrète.
+2. Vercel > Settings > Environment Variables : `TURNSTILE_SITE_KEY` = la clé de site (Production et Preview), puis redéployer.
+3. Supabase > Authentication > Attack Protection : activer « Enable Captcha protection », choisir Turnstile et coller la clé **secrète**.
+
+L'ordre compte : si Supabase exige le CAPTCHA avant que l'app l'affiche, plus personne ne peut se connecter. Sans `TURNSTILE_SITE_KEY`, le formulaire n'affiche pas de CAPTCHA.
+
 ## Multi-écoles
 
 Chaque école a son réseau et ses URLs : `/mon-ecole`, `/mon-ecole/explorer`… La racine `/` redirige vers l'école de l'utilisateur, ou affiche un choix s'il en a plusieurs.
