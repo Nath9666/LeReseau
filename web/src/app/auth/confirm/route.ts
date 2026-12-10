@@ -12,13 +12,23 @@ export async function GET(request: NextRequest) {
   // N'accepte que des chemins internes pour éviter les redirections ouvertes.
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
 
-  const supabase = await createClient();
-  let ok = false;
-  if (code) {
-    ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
-  } else if (tokenHash && type) {
-    ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
+  // Erreur renvoyée directement par Supabase (lien expiré, déjà utilisé…).
+  if (searchParams.get("error")) {
+    return NextResponse.redirect(new URL("/connexion?erreur=lien", origin));
   }
 
-  return NextResponse.redirect(new URL(ok ? next : "/connexion?erreur=lien", origin));
+  const supabase = await createClient();
+  let reason: "lien" | "navigateur" | null = "lien";
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) console.error("[auth/confirm] exchangeCodeForSession", error.code, error.message);
+    // Le code ne fonctionne que dans le navigateur qui a demandé le lien.
+    reason = !error ? null : /code verifier|code_verifier/i.test(`${error.code} ${error.message}`) ? "navigateur" : "lien";
+  } else if (tokenHash && type) {
+    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (error) console.error("[auth/confirm] verifyOtp", error.code, error.message);
+    reason = error ? "lien" : null;
+  }
+
+  return NextResponse.redirect(new URL(reason ? `/connexion?erreur=${reason}` : next, origin));
 }

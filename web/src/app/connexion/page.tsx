@@ -11,7 +11,9 @@ async function Form({ searchParams }: { searchParams: PageProps<"/connexion">["s
     <>
       {erreur && (
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          Le lien a expiré ou n’est plus valide. Demande-en un nouveau.
+          {erreur === "navigateur"
+            ? "Ouvre le lien dans le même navigateur que celui où tu l’as demandé (pas dans l’application mail), ou demande un nouveau lien ici."
+            : "Le lien a expiré ou a déjà été utilisé. Demande-en un nouveau."}
         </p>
       )}
       <LoginForm next={typeof next === "string" ? next : "/"} />
