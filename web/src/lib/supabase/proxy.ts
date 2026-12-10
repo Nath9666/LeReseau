@@ -12,6 +12,17 @@ const PUBLIC_PATHS = ["/connexion", "/auth"];
 export async function updateSession(request: NextRequest) {
   if (!isSupabaseConfigured) return NextResponse.next({ request });
 
+  // Si l'adresse de retour du lien magique n'est pas dans la liste autorisée
+  // de Supabase, celui-ci renvoie vers le Site URL (souvent « / ») avec le
+  // code : on le transmet à /auth/confirm au lieu de le perdre.
+  const { pathname: path, searchParams } = request.nextUrl;
+  if (!path.startsWith("/auth/") && (searchParams.has("code") || searchParams.has("token_hash"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/confirm";
+    if (!url.searchParams.has("next")) url.searchParams.set("next", path === "/connexion" ? "/" : path);
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
