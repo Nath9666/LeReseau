@@ -36,12 +36,14 @@ function buildDemoNetwork(seed: number, prefix: string, roots: number, firstProm
   const relations: Relation[] = [];
   let n = 0;
 
-  const makeStudent = (promo: number): Student => {
+  // Les fondateurs de famille ont chacun un nom distinct, pour des familles faciles à distinguer.
+  const founderNames = [...LAST_NAMES].sort(() => rand() - 0.5);
+  const makeStudent = (promo: number, founder = false): Student => {
     n += 1;
     const s: Student = {
       id: `${prefix}-${n.toString().padStart(3, "0")}`,
       firstName: pick(FIRST_NAMES),
-      lastName: pick(LAST_NAMES),
+      lastName: founder && founderNames.length ? founderNames.pop()! : pick(LAST_NAMES),
       promo: String(promo),
       createdAt: new Date(Date.UTC(promo - 3, 8, 1 + (n % 28))).toISOString(),
     };
@@ -49,7 +51,7 @@ function buildDemoNetwork(seed: number, prefix: string, roots: number, firstProm
     return s;
   };
 
-  let previous = Array.from({ length: roots }, () => makeStudent(firstPromo));
+  let previous = Array.from({ length: roots }, () => makeStudent(firstPromo, true));
 
   for (let promo = firstPromo + 1; promo <= 2026; promo++) {
     const current: Student[] = [];
@@ -65,7 +67,7 @@ function buildDemoNetwork(seed: number, prefix: string, roots: number, firstProm
     }
     // Quelques élèves sans parrain démarrent de nouvelles familles.
     const newcomers = 1 + Math.floor(rand() * 2);
-    for (let i = 0; i < newcomers; i++) current.push(makeStudent(promo));
+    for (let i = 0; i < newcomers; i++) current.push(makeStudent(promo, true));
     // Limiter la taille pour garder une démo lisible.
     // Mélange avant de couper pour ne pas favoriser une seule famille.
     previous = current

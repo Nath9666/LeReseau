@@ -81,8 +81,15 @@ async function Profile({ params }: { params: Props["params"] }) {
               )}
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <CopyLinkButton />
+            {family && family.members.length > 1 && (
+              <Button variant="outline" asChild>
+                <Link href={`/${ecole}/lignee?famille=${student.id}`}>
+                  <GitForkIcon /> Arbre
+                </Link>
+              </Button>
+            )}
             <Button asChild>
               <Link href={`/${ecole}/explorer?focus=${student.id}`}>
                 <NetworkIcon /> Voir dans le graphe
