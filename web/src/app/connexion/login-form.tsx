@@ -1,14 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { ArrowRightIcon, Loader2Icon, MailCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sendMagicLink, type LoginState } from "./actions";
+import { Turnstile } from "./turnstile";
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, captchaSiteKey }: { next: string; captchaSiteKey?: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendMagicLink, { status: "idle" });
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaError, setCaptchaError] = useState(false);
+  const waitingForCaptcha = Boolean(captchaSiteKey) && !captchaToken;
 
   if (state.status === "sent") {
     return (
@@ -27,6 +31,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="next" value={next} />
+      {captchaSiteKey && <input type="hidden" name="captchaToken" value={captchaToken ?? ""} />}
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">Adresse e-mail</Label>
         <Input
@@ -47,7 +52,24 @@ export function LoginForm({ next }: { next: string }) {
           </p>
         )}
       </div>
-      <Button type="submit" size="lg" disabled={pending}>
+      {captchaSiteKey && (
+        <Turnstile
+          siteKey={captchaSiteKey}
+          resetKey={state}
+          onToken={(token) => {
+            setCaptchaToken(token);
+            if (token) setCaptchaError(false);
+          }}
+          onError={() => setCaptchaError(true)}
+        />
+      )}
+      {captchaError && (
+        <p className="text-sm text-muted-foreground">
+          La vérification anti-robot ne se charge pas. Désactive ton bloqueur de publicités pour ce site ou recharge la
+          page.
+        </p>
+      )}
+      <Button type="submit" size="lg" disabled={pending || waitingForCaptcha}>
         {pending ? <Loader2Icon className="animate-spin" /> : <ArrowRightIcon />}
         Recevoir mon lien de connexion
       </Button>

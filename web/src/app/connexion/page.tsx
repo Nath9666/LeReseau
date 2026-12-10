@@ -17,7 +17,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/connexion">["s
             : "Le lien a expiré ou a déjà été utilisé. Demande-en un nouveau."}
         </p>
       )}
-      <LoginForm next={safeNextPath(next)} />
+      <LoginForm next={safeNextPath(next)} captchaSiteKey={process.env.TURNSTILE_SITE_KEY || undefined} />
     </>
   );
 }
