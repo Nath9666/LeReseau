@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
       <span className="grid size-14 place-items-center rounded-2xl bg-accent text-accent-foreground">
         <CompassIcon className="size-6" />
       </span>
@@ -17,6 +17,6 @@ export default function NotFound() {
       <Button asChild>
         <Link href="/">Revenir à mes écoles</Link>
       </Button>
-    </div>
+    </main>
   );
 }

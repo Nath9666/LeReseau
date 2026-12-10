@@ -34,8 +34,12 @@ export const SECONDARY_NAV: NavItem[] = [
   { href: "/design", label: "Design system", icon: PaletteIcon, global: true },
 ];
 
+/** La page « Design system » est un outil de développement : masquée en production. */
+const SHOW_DESIGN = process.env.NODE_ENV !== "production";
+
 /** Liens secondaires visibles selon le rôle. */
-export const secondaryNav = (isAdmin: boolean) => SECONDARY_NAV.filter((item) => !item.adminOnly || isAdmin);
+export const secondaryNav = (isAdmin: boolean) =>
+  SECONDARY_NAV.filter((item) => (!item.adminOnly || isAdmin) && (item.href !== "/design" || SHOW_DESIGN));
 
 /** Construit l'URL d'un élément de navigation pour une école. */
 export function navHref(item: Pick<NavItem, "href" | "global">, ecole: string) {

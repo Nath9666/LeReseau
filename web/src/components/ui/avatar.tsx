@@ -31,7 +31,7 @@ function StudentAvatar({
         sizes[size],
         className,
       )}
-      style={{ background: color ?? "var(--primary)" }}
+      style={{ background: color ? readableOn(color) : "var(--primary)" }}
     >
       {initials(firstName, lastName)}
     </span>
@@ -39,3 +39,12 @@ function StudentAvatar({
 }
 
 export { StudentAvatar };
+
+/**
+ * Assombrit une couleur de famille (oklch) pour que les initiales blanches
+ * restent lisibles (contraste ≥ 4,5:1). Les points du graphe gardent la
+ * couleur d'origine, plus visible sur fond sombre.
+ */
+function readableOn(color: string) {
+  return color.replace(/^oklch\(\s*([\d.]+)/, (_, l: string) => `oklch(${Math.min(Number(l), 0.5)}`);
+}

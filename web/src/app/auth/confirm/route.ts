@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
+import { safeNextPath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 
 /** Point d'arrivée du lien magique envoyé par e-mail. */
@@ -8,9 +9,8 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const nextParam = searchParams.get("next") ?? "/";
   // N'accepte que des chemins internes pour éviter les redirections ouvertes.
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
+  const next = safeNextPath(searchParams.get("next"));
 
   // Erreur renvoyée directement par Supabase (lien expiré, déjà utilisé…).
   if (searchParams.get("error")) {
