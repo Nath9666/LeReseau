@@ -52,3 +52,16 @@ describe("lineage", () => {
     expect(lineageIds(looped, "a1").size).toBe(5);
   });
 });
+
+describe("données avec boucles", () => {
+  it("calcule les générations sans boucler à l’infini", () => {
+    const looped = [...relations, { id: "x", parrainId: "a3", filleulId: "a1" }, { id: "y", parrainId: "b2", filleulId: "b1" }];
+    const { generation, byStudent } = computeFamilies({ students, relations: looped });
+    expect(generation.get("a1")).toBe(0);
+    expect(generation.get("a3")).toBe(2);
+    // Boucle fermée b1 <-> b2 : le plus ancien (b1, 2019) devient la racine.
+    expect(generation.get("b1")).toBe(0);
+    expect(generation.get("b2")).toBe(1);
+    expect(byStudent.get("b1")!.generations).toBe(2);
+  });
+});
