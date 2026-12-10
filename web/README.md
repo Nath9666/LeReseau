@@ -20,6 +20,7 @@ Pour brancher les vraies données :
 
 1. Copier `.env.example` en `.env.local` et renseigner `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` (clé publishable ou anon, jamais la clé `service_role`). Sur Vercel, les mêmes variables vont dans Settings > Environment Variables.
 2. Exécuter dans l'éditeur SQL de Supabase, dans l'ordre :
+   - `../supabase/migrations/20261201000000_schema_initial.sql` (nouvelle base uniquement : sans effet sur une base existante)
    - `../supabase/migrations/20261209000000_auth_roles_rls.sql`
    - `../supabase/migrations/20261209100000_multi_ecoles.sql` (personnaliser d'abord le nom et l'identifiant d'URL de l'école à l'étape 2)
    - `../supabase/migrations/20261210000000_admin_invitations.sql` (invitations et gestion des membres)
