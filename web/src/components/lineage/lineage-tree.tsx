@@ -25,6 +25,9 @@ const path = ([p, f]: [PlacedNode, PlacedNode]) => {
   return `M${p.x},${y0} C${p.x},${my} ${f.x},${my} ${f.x},${y1}`;
 };
 
+/** Échelle minimale du cadrage initial : en dessous, les noms deviennent illisibles. */
+const MIN_READABLE_SCALE = 0.8;
+
 export function LineageTree({ ecole, title, color, students, links }: Props) {
   const router = useRouter();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -32,15 +35,27 @@ export function LineageTree({ ecole, title, color, students, links }: Props) {
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const layout = useMemo(() => layoutFamily(students, links), [students, links]);
 
-  const fit = useCallback(() => {
+  /**
+   * Cadre l'arbre. Sans `all`, on ne descend pas sous une échelle lisible
+   * (les noms restent lisibles) : on part alors du fondateur, en haut, et
+   * on explore en glissant. « Tout voir » affiche l'arbre entier.
+   */
+  const fit = useCallback((all = false) => {
     const svg = svgRef.current;
     if (!svg || !zoomRef.current) return;
     const { width, height } = svg.getBoundingClientRect();
     const { x0, x1, y0, y1 } = layout.bounds;
     const pad = 32;
-    const k = Math.min(1.2, (width - pad * 2) / (x1 - x0), (height - pad * 2) / (y1 - y0));
-    const tx = width / 2 - ((x0 + x1) / 2) * k;
-    const ty = pad - y0 * k + Math.max(0, (height - pad * 2 - (y1 - y0) * k) / 2);
+    const whole = Math.min(1.2, (width - pad * 2) / (x1 - x0), (height - pad * 2) / (y1 - y0));
+    const k = all ? whole : Math.max(whole, Math.min(MIN_READABLE_SCALE, 1.2));
+    let tx = width / 2 - ((x0 + x1) / 2) * k;
+    let ty = pad - y0 * k + Math.max(0, (height - pad * 2 - (y1 - y0) * k) / 2);
+    if (k > whole) {
+      const root = layout.nodes.reduce((top, n) => (n.y < top.y ? n : top), layout.nodes[0]);
+      if (root) tx = width / 2 - root.x * k;
+      // Laisse la place au bouton « Exporter en image », en haut à droite.
+      ty = 72 - y0 * k;
+    }
     select(svg).call(zoomRef.current.transform, zoomIdentity.translate(tx, ty).scale(k));
   }, [layout]);
 
@@ -130,7 +145,7 @@ export function LineageTree({ ecole, title, color, students, links }: Props) {
       <svg
         ref={svgRef}
         className="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing"
-        role="img"
+        role="group"
         aria-label={`Arbre de la ${title}, ${students.length} élèves sur ${layout.generations} générations.`}
       >
         <g ref={groupRef} data-viewport="">
@@ -188,7 +203,7 @@ export function LineageTree({ ecole, title, color, students, links }: Props) {
         <ZoomButton label="Dézoomer" onClick={() => zoomBy(1 / 1.3)}>
           <MinusIcon />
         </ZoomButton>
-        <ZoomButton label="Tout voir" onClick={() => fit()}>
+        <ZoomButton label="Tout voir" onClick={() => fit(true)}>
           <MaximizeIcon />
         </ZoomButton>
       </div>

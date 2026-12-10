@@ -20,6 +20,7 @@ export function ColumnChart({ data, height = 200 }: { data: ColumnDatum[]; heigh
         {data.map((d) => (
           <div
             key={d.key}
+            role="img"
             tabIndex={0}
             onPointerEnter={() => setActive(d.key)}
             onPointerLeave={() => setActive(null)}

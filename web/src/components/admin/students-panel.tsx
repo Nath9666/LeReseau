@@ -108,9 +108,9 @@ export function StudentsPanel({
 
       {archived.length > 0 && (
         <section aria-labelledby="archives" className="flex flex-col gap-2">
-          <h3 id="archives" className="text-sm font-medium">
+          <h2 id="archives" className="text-sm font-medium">
             Archivés <span className="text-muted-foreground">({archived.length})</span>
-          </h3>
+          </h2>
           <p className="text-xs text-muted-foreground">
             Un élève archivé disparaît du réseau avec ses liens, sans rien supprimer. Restaure-le pour le faire réapparaître.
           </p>

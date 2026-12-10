@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { safeNextPath } from "@/lib/safe-path";
 import { Suspense } from "react";
 import { Logo } from "@/components/shell/logo";
 import { LoginForm } from "./login-form";
@@ -16,7 +17,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/connexion">["s
             : "Le lien a expiré ou a déjà été utilisé. Demande-en un nouveau."}
         </p>
       )}
-      <LoginForm next={typeof next === "string" ? next : "/"} />
+      <LoginForm next={safeNextPath(next)} />
     </>
   );
 }
@@ -25,8 +26,10 @@ export default function LoginPage(props: PageProps<"/connexion">) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col p-6 sm:p-10">
-        <Logo />
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6">
+        <header>
+          <Logo />
+        </header>
+        <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Connexion ou inscription</h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -36,7 +39,7 @@ export default function LoginPage(props: PageProps<"/connexion">) {
           <Suspense>
             <Form searchParams={props.searchParams} />
           </Suspense>
-        </div>
+        </main>
       </div>
       <div className="relative hidden overflow-hidden bg-primary lg:block" aria-hidden>
         <NetworkIllustration />

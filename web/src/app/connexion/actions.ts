@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { isSupabaseConfigured } from "@/lib/env";
+import { safeNextPath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { status: "idle" | "sent" | "error"; message?: string; email?: string };
@@ -9,7 +10,7 @@ export type LoginState = { status: "idle" | "sent" | "error"; message?: string; 
 /** Envoie un lien de connexion par e-mail (sans mot de passe). */
 export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const next = String(formData.get("next") ?? "/");
+  const next = safeNextPath(formData.get("next"));
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { status: "error", message: "Adresse e-mail invalide.", email };
@@ -23,7 +24,7 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next.startsWith("/") ? next : "/")}`,
+      emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
 

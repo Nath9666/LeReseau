@@ -21,8 +21,11 @@ export default function SchoolHomePage({ params }: PageProps<"/[ecole]">) {
           </Suspense>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Le réseau en un coup d’œil</h1>
           <p className="mt-2 max-w-xl text-muted-foreground">
-            Parrains, filleuls et familles de l’école. Cherche quelqu’un avec{" "}
-            <kbd className="rounded border bg-muted px-1 font-sans text-xs">⌘K</kbd> ou explore les lignées.
+            Parrains, filleuls et familles de l’école.{" "}
+            <span className="hidden lg:inline">
+              Cherche quelqu’un avec <kbd className="rounded border bg-muted px-1 font-sans text-xs">⌘K</kbd> ou explore
+              les lignées.
+            </span>
           </p>
         </div>
         <div className="flex gap-2">

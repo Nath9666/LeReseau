@@ -23,6 +23,7 @@ Pour brancher les vraies données :
    - `../supabase/migrations/20261209000000_auth_roles_rls.sql`
    - `../supabase/migrations/20261209100000_multi_ecoles.sql` (personnaliser d'abord le nom et l'identifiant d'URL de l'école à l'étape 2)
    - `../supabase/migrations/20261210000000_admin_invitations.sql` (invitations et gestion des membres)
+   - `../supabase/migrations/20261211000000_durcissement.sql` (retire les anciens droits globaux, restreint les fonctions SQL)
 3. Dans Supabase > Authentication > URL Configuration, ajouter `http://localhost:3000/auth/confirm` (et l'URL de prod) aux Redirect URLs.
 4. Se connecter une première fois, puis s'ajouter comme admin de l'école (requête en fin du script multi-écoles).
 
