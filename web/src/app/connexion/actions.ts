@@ -54,6 +54,9 @@ function explainAuthError(error: { status?: number; code?: string; message: stri
   if (error.status === 401 || /invalid api key/i.test(error.message)) {
     return "Clé Supabase invalide : vérifie SUPABASE_PUBLISHABLE_KEY (clé publishable ou anon du projet) sur Vercel.";
   }
+  if (error.status === 404) {
+    return "Adresse Supabase introuvable (404) : SUPABASE_URL doit être exactement https://<id-du-projet>.supabase.co, sans chemin à la fin (ni /rest/v1, ni /auth/v1).";
+  }
   if (!error.status) {
     return "Supabase est injoignable : vérifie que SUPABASE_URL est bien l’URL du projet (https://xxxx.supabase.co), pas l’URL de la base de données.";
   }
