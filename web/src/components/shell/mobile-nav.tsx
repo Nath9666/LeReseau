@@ -11,10 +11,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useParams } from "next/navigation";
-import { NAV_ITEMS, SECONDARY_NAV, navHref } from "./nav-items";
+import { NAV_ITEMS, navHref, secondaryNav } from "./nav-items";
 
-export function MobileNav() {
-  const items = [...NAV_ITEMS, ...SECONDARY_NAV];
+export function MobileNav({ isAdmin }: { isAdmin: boolean }) {
+  const items = [...NAV_ITEMS, ...secondaryNav(isAdmin)];
   const { ecole } = useParams<{ ecole?: string }>();
   return (
     <DropdownMenu>

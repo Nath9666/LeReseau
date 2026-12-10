@@ -3,10 +3,10 @@
 import type { School } from "@/lib/data/types";
 import { Logo } from "./logo";
 import { NavLink } from "./nav-link";
-import { NAV_ITEMS, SECONDARY_NAV } from "./nav-items";
+import { NAV_ITEMS, secondaryNav } from "./nav-items";
 import { SchoolSwitcher } from "./school-switcher";
 
-export function Sidebar({ school, schools }: { school: School; schools: School[] }) {
+export function Sidebar({ school, schools, isAdmin }: { school: School; schools: School[]; isAdmin: boolean }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-sidebar lg:flex">
       <div className="flex h-16 items-center px-5">
@@ -21,7 +21,7 @@ export function Sidebar({ school, schools }: { school: School; schools: School[]
           <NavLink key={item.href} item={item} />
         ))}
         <div className="mt-auto flex flex-col gap-1 pb-3">
-          {SECONDARY_NAV.map((item) => (
+          {secondaryNav(isAdmin).map((item) => (
             <NavLink key={item.href} item={item} />
           ))}
         </div>
