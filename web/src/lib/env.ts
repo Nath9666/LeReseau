@@ -9,7 +9,9 @@ import "server-only";
  * Les anciens noms NEXT_PUBLIC_* restent acceptés, mais ne sont référencés
  * que dans ce module serveur : ils ne sont donc pas envoyés au navigateur.
  */
-export const supabaseUrl = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const rawUrl = (process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
+/** Tolère un « / » final ou un chemin d'API collé par erreur (…/rest/v1, …/auth/v1). */
+export const supabaseUrl = rawUrl.replace(/\/(rest|auth)\/v1\/?$/, "").replace(/\/+$/, "");
 export const supabaseKey =
   process.env.SUPABASE_PUBLISHABLE_KEY ??
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
