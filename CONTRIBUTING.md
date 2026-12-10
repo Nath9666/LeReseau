@@ -62,9 +62,10 @@ git push origin fix/suppression-relation-doublon
 
 ### Checklist avant d'ouvrir la PR
 
-- [ ] Le code fonctionne localement (backend + frontend)
+- [ ] `npm run lint`, `npx tsc --noEmit`, `npm test` et `npm run build` passent dans `web/`
 - [ ] Aucune migration SQL destructive sur les données existantes
 - [ ] Les nouvelles colonnes SQL utilisent `IF NOT EXISTS` et une valeur `DEFAULT`
+- [ ] Toute table exposée a ses règles RLS
 - [ ] Les noms de variables et commentaires sont en français ou en anglais de façon cohérente avec le fichier modifié
 - [ ] La PR cible la branche `main`
 
@@ -74,21 +75,20 @@ git push origin fix/suppression-relation-doublon
 
 ### Général
 
-- Indentation : **4 espaces** (configuré dans le projet)
-- Pas de `console.log` laissés en production
-- Préférez les fonctions `async/await` aux callbacks
+- TypeScript strict, formaté par la configuration du projet
+- Pas de `console.log` laissés en production (les `console.error` sur les erreurs serveur sont voulus)
+- Préférez `async/await` aux callbacks
 
-### Frontend (React)
+### Application (Next.js)
 
-- Un composant par fichier, nommé en **PascalCase**
-- Les requêtes GraphQL sont dans `src/graphql/` (queries séparées des mutations)
-- Pas de CSS inline pour des styles réutilisables — ajoutez une classe dans `App.css`
+- Supabase n'est appelé que côté serveur (Server Components, Server Actions, `lib/supabase/server.ts`) : jamais depuis un composant client
+- Chaque Server Action d'écriture revérifie le rôle admin avant d'agir
+- La logique pure (calculs du réseau, validation, import CSV) vit dans `src/lib` et a ses tests Vitest
 
-### Backend (Node.js / GraphQL)
+### Base de données
 
+- Toute évolution du schéma passe par un nouveau fichier daté dans `supabase/migrations/`
 - Les paramètres utilisateurs sont **toujours** nettoyés avant insertion (`.trim()`, etc.)
-- Toute nouvelle colonne SQL doit être accompagnée d'une migration dans un fichier `migration_vX.sql` numéroté
-- Les erreurs métier sont levées avec `throw new Error("Message lisible")` et remontent via GraphQL
 
 ### Commits
 
@@ -107,12 +107,7 @@ Suivez la convention [Conventional Commits](https://www.conventionalcommits.org/
 ## Environnement de développement
 
 ```bash
-# Backend
-cd backend && npm install && npm run dev
-
-# Frontend (autre terminal)
-cd frontend && npm install && npm run dev
+cd web && npm install && npm run dev
 ```
 
-La base de données doit être accessible via `DATABASE_URL` dans `backend/.env`.  
-Voir le [README](README.md) pour la configuration complète.
+Sans variables d'environnement, l'app tourne en mode démo. Pour les vraies données, voir [web/README.md](web/README.md).
