@@ -26,9 +26,9 @@ export default function LoginPage(props: PageProps<"/connexion">) {
         <Logo />
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Connexion</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Connexion ou inscription</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Pas de mot de passe : on t’envoie un lien par e-mail.
+              Pas de mot de passe : on t’envoie un lien par e-mail. Première visite ? Ce lien crée ton compte automatiquement.
             </p>
           </div>
           <Suspense>
