@@ -30,9 +30,12 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
-  { href: "/admin", label: "Administration", icon: ShieldIcon, soon: true, adminOnly: true },
+  { href: "/admin", label: "Administration", icon: ShieldIcon, adminOnly: true },
   { href: "/design", label: "Design system", icon: PaletteIcon, global: true },
 ];
+
+/** Liens secondaires visibles selon le rôle. */
+export const secondaryNav = (isAdmin: boolean) => SECONDARY_NAV.filter((item) => !item.adminOnly || isAdmin);
 
 /** Construit l'URL d'un élément de navigation pour une école. */
 export function navHref(item: Pick<NavItem, "href" | "global">, ecole: string) {

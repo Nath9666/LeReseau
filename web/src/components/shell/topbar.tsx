@@ -22,10 +22,10 @@ async function SearchWithData({ school }: { school: School }) {
   return <CommandMenu students={students} ecole={school.slug} />;
 }
 
-export function Topbar({ school }: { school: School }) {
+export function Topbar({ school, isAdmin }: { school: School; isAdmin: boolean }) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md sm:px-6">
-      <MobileNav />
+      <MobileNav isAdmin={isAdmin} />
       <div className="lg:hidden">
         <Logo href={`/${school.slug}`} />
       </div>
