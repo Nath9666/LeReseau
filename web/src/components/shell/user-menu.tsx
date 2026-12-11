@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOutIcon, SchoolIcon, ShieldIcon, UserIcon } from "lucide-react";
+import { KeyRoundIcon, LogOutIcon, SchoolIcon, ShieldIcon, UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -42,6 +42,11 @@ export async function UserMenu({ school }: { school: School }) {
         </DropdownMenuItem>
         {!viewer.isDemo && (
           <>
+            <DropdownMenuItem asChild>
+              <Link href="/mot-de-passe/nouveau">
+                <KeyRoundIcon /> Changer de mot de passe
+              </Link>
+            </DropdownMenuItem>
             <form action="/auth/deconnexion" method="post">
               <DropdownMenuItem asChild>
                 <button type="submit" className="w-full">

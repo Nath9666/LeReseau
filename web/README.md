@@ -24,6 +24,7 @@ Pour brancher les vraies données :
    - `../supabase/migrations/20261209100000_multi_ecoles.sql` (personnaliser d'abord le nom et l'identifiant d'URL de l'école à l'étape 2)
    - `../supabase/migrations/20261210000000_admin_invitations.sql` (invitations et gestion des membres)
    - `../supabase/migrations/20261211000000_durcissement.sql` (retire les anciens droits globaux, restreint les fonctions SQL)
+   - `../supabase/migrations/20261212000000_inscription.sql` (liste des écoles à l'inscription, adhésion à l'école choisie)
 3. Dans Supabase > Authentication > URL Configuration, ajouter `http://localhost:3000/auth/confirm` (et l'URL de prod) aux Redirect URLs.
 4. Se connecter une première fois, puis s'ajouter comme admin de l'école (requête en fin du script multi-écoles).
 
@@ -37,6 +38,31 @@ L'inscription est libre : un CAPTCHA Cloudflare Turnstile, le plus souvent invis
 
 L'ordre compte : si Supabase exige le CAPTCHA avant que l'app l'affiche, plus personne ne peut se connecter. Sans `TURNSTILE_SITE_KEY`, le formulaire n'affiche pas de CAPTCHA.
 
+## Connexion et inscription
+
+- `/connexion` : e-mail + mot de passe, ou « Continuer avec Google ».
+- `/inscription` : choix de l'école (liste déroulante), puis Google ou e-mail + mot de passe (confirmation par e-mail). Le compte devient **membre** de l'école choisie dès sa création ; le rôle admin reste donné par un admin.
+- `/mot-de-passe/oublie` → e-mail → `/mot-de-passe/nouveau`. Sert aussi aux comptes créés avec l'ancien lien magique, qui n'ont pas encore de mot de passe.
+- Un compte sans école (ex. connexion Google sans passer par l'inscription) choisit son école sur l'accueil.
+
+### Réglages Supabase
+
+1. Authentication > Sign In / Providers > Email : activé, « Confirm email » activé. Password : longueur minimale 8.
+2. Authentication > Emails > Templates :
+   - Confirm signup : lien `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`
+   - Reset Password : lien `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
+3. Authentication > URL Configuration : Site URL = URL de prod ; Redirect URLs contient `https://<prod>/auth/confirm**`, `https://web-*-<équipe>.vercel.app/**` et `http://localhost:3000/**`.
+
+### Connexion Google
+
+1. Google Cloud Console > APIs & Services > OAuth consent screen (Google Auth Platform) : type « External », nom « LeRéseau », e-mail d'assistance, domaine autorisé `supabase.co` (et le domaine de prod s'il est personnalisé). Scopes : `openid`, `email`, `profile`. Publier l'app (« In production ») pour que tout le monde puisse se connecter, pas seulement les testeurs.
+2. Credentials > Create credentials > OAuth client ID > « Web application » :
+   - Authorized JavaScript origins : l'URL de prod (et `http://localhost:3000`).
+   - Authorized redirect URIs : `https://<id-du-projet>.supabase.co/auth/v1/callback` (copiable depuis Supabase).
+3. Supabase > Authentication > Sign In / Providers > Google : activer, coller le Client ID et le Client Secret, enregistrer.
+
+Le retour de Google passe par `/auth/confirm` : c'est déjà couvert par les Redirect URLs ci-dessus. Le CAPTCHA ne s'applique pas à Google (Google fait sa propre vérification).
+
 ## Multi-écoles
 
 Chaque école a son réseau et ses URLs : `/mon-ecole`, `/mon-ecole/explorer`… La racine `/` redirige vers l'école de l'utilisateur, ou affiche un choix s'il en a plusieurs.
@@ -45,7 +71,7 @@ Chaque école a son réseau et ses URLs : `/mon-ecole`, `/mon-ecole/explorer`…
 - `memberships` : qui appartient à quelle école, avec un rôle `membre` ou `admin` par école.
 - La RLS isole les données : un compte ne voit que les élèves et liens des écoles dont il est membre, et seuls les admins de l'école peuvent les modifier. Un lien parrain/filleul ne peut pas traverser deux écoles.
 
-Les identifiants `connexion`, `auth` et `design` sont réservés par l'application.
+Les identifiants `connexion`, `inscription`, `mot-de-passe`, `auth`, `design`, `api` et `admin` sont réservés par l'application.
 
 ## Administration
 
@@ -54,7 +80,7 @@ La page `/mon-ecole/admin`, visible seulement par les admins de l'école, regrou
 - **Élèves** : ajout, modification, archivage et restauration (rien n'est supprimé définitivement).
 - **Liens** : ajout et suppression de liens parrain → filleul. Les liens vers soi-même, les doublons et les boucles sont refusés.
 - **Import CSV** : colonnes `prenom;nom;promo;parrains`, avec aperçu ligne par ligne avant l'import. Les élèves déjà présents ne sont pas recréés.
-- **Accès** : invitation par e-mail (la personne devient membre à sa première connexion), changement de rôle, retrait d'accès. Une école garde toujours au moins un admin.
+- **Accès** : invitation par e-mail (la personne devient membre, avec le rôle choisi, à la création de son compte), changement de rôle, retrait d'accès. Une école garde toujours au moins un admin.
 
 ## Organisation
 

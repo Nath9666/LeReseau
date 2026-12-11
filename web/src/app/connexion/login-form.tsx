@@ -1,37 +1,24 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { ArrowRightIcon, Loader2Icon, MailCheckIcon } from "lucide-react";
+import Link from "next/link";
+import { useActionState } from "react";
+import { ArrowRightIcon, Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { sendMagicLink, type LoginState } from "./actions";
-import { Turnstile } from "./turnstile";
+import { FieldError } from "@/components/auth/field-error";
+import { PasswordInput } from "@/components/auth/password-input";
+import { useCaptcha } from "@/components/auth/use-captcha";
+import { signInWithPassword, type AuthState } from "@/lib/auth/actions";
 
 export function LoginForm({ next, captchaSiteKey }: { next: string; captchaSiteKey?: string }) {
-  const [state, action, pending] = useActionState<LoginState, FormData>(sendMagicLink, { status: "idle" });
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [captchaError, setCaptchaError] = useState(false);
-  const waitingForCaptcha = Boolean(captchaSiteKey) && !captchaToken;
-
-  if (state.status === "sent") {
-    return (
-      <div role="status" className="flex flex-col items-center gap-3 rounded-xl border bg-card p-6 text-center">
-        <span className="grid size-12 place-items-center rounded-full bg-success/15 text-success">
-          <MailCheckIcon className="size-5" />
-        </span>
-        <p className="font-medium">Vérifie ta boîte mail</p>
-        <p className="text-sm text-muted-foreground">
-          Un lien de connexion a été envoyé à <span className="font-medium text-foreground">{state.email}</span>.
-        </p>
-      </div>
-    );
-  }
+  const [state, action, pending] = useActionState<AuthState, FormData>(signInWithPassword, { status: "idle" });
+  const captcha = useCaptcha(captchaSiteKey, state);
+  const error = state.status === "error" ? state : null;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="next" value={next} />
-      {captchaSiteKey && <input type="hidden" name="captchaToken" value={captchaToken ?? ""} />}
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">Adresse e-mail</Label>
         <Input
@@ -41,37 +28,33 @@ export function LoginForm({ next, captchaSiteKey }: { next: string; captchaSiteK
           autoComplete="email"
           placeholder="prenom.nom@ecole.fr"
           defaultValue={state.email}
-          aria-invalid={state.status === "error" || undefined}
-          aria-describedby={state.status === "error" ? "email-error" : undefined}
+          aria-invalid={error?.field === "email" || undefined}
+          aria-describedby={error?.field === "email" ? "form-error" : undefined}
           required
           className="h-11"
         />
-        {state.status === "error" && (
-          <p id="email-error" className="text-sm text-destructive">
-            {state.message}
-          </p>
-        )}
       </div>
-      {captchaSiteKey && (
-        <Turnstile
-          siteKey={captchaSiteKey}
-          resetKey={state}
-          onToken={(token) => {
-            setCaptchaToken(token);
-            if (token) setCaptchaError(false);
-          }}
-          onError={() => setCaptchaError(true)}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="password">Mot de passe</Label>
+          <Link href="/mot-de-passe/oublie" className="rounded text-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring">
+            Mot de passe oublié ?
+          </Link>
+        </div>
+        <PasswordInput
+          id="password"
+          name="password"
+          autoComplete="current-password"
+          aria-invalid={error?.field === "password" || undefined}
+          aria-describedby={error && error.field !== "email" ? "form-error" : undefined}
+          required
         />
-      )}
-      {captchaError && (
-        <p className="text-sm text-muted-foreground">
-          La vérification anti-robot ne se charge pas. Désactive ton bloqueur de publicités pour ce site ou recharge la
-          page.
-        </p>
-      )}
-      <Button type="submit" size="lg" disabled={pending || waitingForCaptcha}>
+      </div>
+      <FieldError id="form-error">{error?.message}</FieldError>
+      {captcha.widget}
+      <Button type="submit" size="lg" disabled={pending || captcha.waiting}>
         {pending ? <Loader2Icon className="animate-spin" /> : <ArrowRightIcon />}
-        Recevoir mon lien de connexion
+        Se connecter
       </Button>
     </form>
   );
