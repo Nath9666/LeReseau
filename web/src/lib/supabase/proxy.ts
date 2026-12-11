@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/env";
 
 /** Routes accessibles sans être connecté. */
-const PUBLIC_PATHS = ["/connexion", "/auth"];
+const PUBLIC_PATHS = ["/connexion", "/inscription", "/mot-de-passe/oublie", "/auth"];
 
 /**
  * Rafraîchit la session Supabase à chaque requête et redirige
@@ -51,6 +51,14 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
     url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  }
+
+  // Déjà connecté : inutile de revoir la connexion ou l'inscription.
+  if (isLoggedIn && (pathname === "/connexion" || pathname === "/inscription")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

@@ -46,7 +46,7 @@ export function MembersPanel({ ecole, members, invitations }: { ecole: string; m
           </Button>
         </form>
         <p className="mt-3 text-xs text-muted-foreground">
-          La personne se connecte avec ce même e-mail via le lien magique de la page de connexion. Si elle a déjà un compte, l’accès est ajouté tout de suite.
+          La personne crée son compte avec ce même e-mail (page d’inscription ou Google). Si elle a déjà un compte, l’accès est ajouté tout de suite.
         </p>
       </Card>
 

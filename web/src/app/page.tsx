@@ -9,6 +9,8 @@ import { DemoBanner } from "@/components/shell/demo-banner";
 import { SimpleHeader } from "@/components/shell/simple-header";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getSchools } from "@/lib/data/network";
+import { getSignupSchools } from "@/lib/auth/schools";
+import { JoinSchoolForm } from "./join-school-form";
 
 /**
  * Point d'entrée : redirige vers l'école de l'utilisateur,
@@ -53,6 +55,7 @@ async function SchoolList() {
   if (schools.length === 1) redirect(`/${schools[0].slug}`);
 
   if (schools.length === 0) {
+    const available = await getSignupSchools();
     return (
       <Card className="flex flex-col items-center px-6 py-14 text-center">
         <span className="grid size-12 place-items-center rounded-2xl bg-accent text-accent-foreground">
@@ -60,8 +63,11 @@ async function SchoolList() {
         </span>
         <h2 className="mt-4 font-semibold">Aucune école pour le moment</h2>
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-          Ton compte n’est rattaché à aucune école. Demande à un administrateur de ton école de t’ajouter.
+          {available.length > 0
+            ? "Ton compte n’est rattaché à aucune école. Choisis la tienne pour accéder à son réseau."
+            : "Ton compte n’est rattaché à aucune école. Demande à un administrateur de ton école de t’ajouter."}
         </p>
+        {available.length > 0 && <JoinSchoolForm schools={available} />}
       </Card>
     );
   }
